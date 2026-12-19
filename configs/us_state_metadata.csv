@@ -1,0 +1,53 @@
+region,fips,location_name,pop,urban_pop,rural_pop,urban_pct,urban_index,urban_source,pop_quartile
+US,US,US,340110988,,,,,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),NAT
+AK,02,Alaska,740133,,,,8.735964,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+DC,11,District of Columbia,702250,,,,13.44057,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+DE,10,Delaware,1051917,,,,11.00999,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+HI,15,Hawaii,1446146,,,,11.08621,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+ME,23,Maine,1405012,,,,9.037091,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+MT,30,Montana,1137233,,,,8.470226,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+ND,38,North Dakota,796568,,,,9.054678,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+NH,33,New Hampshire,1409032,,,,9.917139,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+RI,44,Rhode Island,1112308,,,,11.72124,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+SD,46,South Dakota,924669,,,,8.728642,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+VT,50,Vermont,648493,,,,8.843222,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+WV,54,West Virginia,1769979,,,,9.111112,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+WY,56,Wyoming,587618,,,,8.256294,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q1
+AR,05,Arkansas,3088354,,,,9.259444,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+CT,09,Connecticut,3675069,,,,11.40968,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+IA,19,Iowa,3241488,,,,9.593525,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+ID,16,Idaho,2001619,,,,9.593634,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+KS,20,Kansas,2970606,,,,10.12044,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+KY,21,Kentucky,4588372,,,,9.789536,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+MS,28,Mississippi,2943045,,,,8.910859,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+NE,31,Nebraska,2005465,,,,10.19912,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+NM,35,New Mexico,2130256,,,,9.896993,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+NV,32,Nevada,3267467,,,,11.76972,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+OK,40,Oklahoma,4095393,,,,9.93928,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+OR,41,Oregon,4272371,,,,10.71233,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+UT,49,Utah,3503613,,,,10.96281,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q2
+AL,01,Alabama,5157699,,,,9.605935,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+AZ,04,Arizona,7582384,,,,11.29971,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+CO,08,Colorado,5957493,,,,11.15445,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+IN,18,Indiana,6924275,,,,10.4105,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+LA,22,Louisiana,4597740,,,,10.17518,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+MA,25,Massachusetts,7136171,,,,11.83973,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+MD,24,Maryland,6263220,,,,11.71105,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+MN,27,Minnesota,5793151,,,,10.45684,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+MO,29,Missouri,6245466,,,,10.20212,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+SC,45,South Carolina,5478831,,,,10.11142,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+TN,47,Tennessee,7227750,,,,10.19729,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+WI,55,Wisconsin,5960975,,,,10.19131,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q3
+CA,06,California,39431263,,,,12.19028,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+FL,12,Florida,23372215,,,,11.46484,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+GA,13,Georgia,11180878,,,,10.55233,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+IL,17,Illinois,12710158,,,,11.62372,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+MI,26,Michigan,10140459,,,,10.80559,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+NC,37,North Carolina,11046024,,,,10.32481,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+NJ,34,New Jersey,9500851,,,,12.23565,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+NY,36,New York,19867248,,,,12.55857,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+OH,39,Ohio,11883304,,,,10.87687,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+PA,42,Pennsylvania,13078751,,,,11.14623,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+TX,48,Texas,31290831,,,,11.17488,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+VA,51,Virginia,8811195,,,,10.90625,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4
+WA,53,Washington,7958180,,,,11.11933,FiveThirtyEight urbanization-index (Census 2020 API HTTP 403),Q4

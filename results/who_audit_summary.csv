@@ -1,0 +1,8 @@
+country,country_name,fluid_dedup_weeks,fluid_has_all_age,sari_weeks,sari_nonzero_weeks,sari_sentinel_weeks,sari_denom_weeks,sari_max_gap_weeks,sari_first,sari_last,ili_weeks,ili_nonzero_weeks,ili_sentinel_weeks,ili_denom_weeks,ili_max_gap_weeks,ili_first,ili_last,ari_weeks,flunet_weeks,flunet_spec_proc_weeks,flunet_spec_recv_weeks,flunet_inf_all_weeks,flunet_valid_pos_weeks,flunet_sentinel_pos_weeks,flunet_spec_median,flunet_spec_iqr_low,flunet_spec_iqr_high,flunet_pos_max_gap_weeks,flunet_first,flunet_last
+ARM,Armenia,283,True,280,280,0,280,17,2021-W01,2026-W49,283,244,0,0,15,2021-W01,2026-W49,283,310,289,0,225,214,157,18.0,10.0,37.0,24,2021-W01,2026-W49
+GEO,Georgia,308,True,305,304,0,305,1,2021-W01,2026-W48,307,307,0,0,1,2021-W01,2026-W48,37,310,308,0,204,204,202,44.0,31.8,59.0,26,2021-W50,2026-W48
+BGR,Bulgaria,304,True,58,58,0,0,130,2022-W26,2026-W50,36,0,0,0,1,2023-W40,2024-W25,304,310,305,0,175,175,76,23.0,9.0,74.0,41,2021-W08,2026-W49
+ROU,Romania,305,True,152,152,0,157,25,2021-W45,2026-W50,301,192,0,0,2,2021-W01,2026-W50,301,310,117,0,202,82,23,241.0,132.0,441.0,98,2021-W02,2026-W50
+EST,Estonia,310,True,271,271,0,271,0,2021-W40,2026-W50,300,300,0,0,3,2021-W01,2026-W50,300,310,302,0,309,301,296,1870.0,966.8,3188.2,2,2021-W01,2026-W50
+POL,Poland,308,True,0,0,0,0,0,NONE,NONE,308,308,0,0,1,2021-W01,2026-W50,38,310,303,0,304,288,236,90.0,32.0,197.0,3,2021-W01,2026-W50
+LTU,Lithuania,310,True,182,118,0,180,1,2021-W01,2024-W34,309,290,0,0,1,2021-W01,2026-W50,309,310,287,0,165,163,111,95.0,3.0,353.0,20,2021-W44,2026-W48

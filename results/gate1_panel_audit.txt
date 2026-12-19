@@ -1,0 +1,85 @@
+========================================================================================
+GATE 1 MASTER PARQUET PANELS — COMPLETENESS & MISSINGNESS AUDIT
+========================================================================================
+Saved /home/panda/Desktop/FProj/respi-tsfm-bench/data/processed/us_weekly_panel.parquet (13,208 rows, 52 regions)
+Saved /home/panda/Desktop/FProj/respi-tsfm-bench/data/processed/who_europe_armenia_panel.parquet (2,177 rows, 7 regions)
+
+--- Tier 1: data/processed/us_weekly_panel.parquet ---
+Shape: 13,208 rows x 22 cols | Regions: 52
+Epiweek span: 202205 – 202649 (254 weeks)
+week_end span: 2022-02-05 – 2026-12-12
+Overall missingness (%):
+                   non_null  null  null_pct
+admissions            13172    36      0.27
+ed_pct                11436  1772     13.42
+temp_mean             13208     0      0.00
+temp_min              13208     0      0.00
+rh_mean               13208     0      0.00
+pm25_mean             11856  1352     10.24
+pm25_max              11856  1352     10.24
+no2_mean              11856  1352     10.24
+o3_mean               11856  1352     10.24
+pm25_extreme_days     11856  1352     10.24
+pop                   13208     0      0.00
+
+US missingness % by year:
+      admissions  ed_pct  temp_mean  pm25_mean  no2_mean  o3_mean
+year                                                             
+2022         0.0    70.8        0.0       54.2      54.2     54.2
+2023         0.0     0.0        0.0        0.0       0.0      0.0
+2024         1.3     0.0        0.0        0.0       0.0      0.0
+2025         0.0     0.0        0.0        0.0       0.0      0.0
+2026         0.0     0.2        0.0        0.0       0.0      0.0
+
+US states with missing admissions (>0 wks): {'MA': 17, 'MN': 14, 'WV': 5}
+US states with >50% missing NSSP ED visits: NONE
+US states with partial NSSP ED visits: 52/52 (median missing wks: 34, max: 36)
+
+--- Tier 1 Reference: data/processed/flusight_ensemble_reference.parquet ---
+Rows: 498,732 | Regions: 52 | Origins: 96
+reference_date span: 2023-10-14 – 2026-12-19
+Horizons: [-1, 0, 1, 2, 3]
+Quantiles (23): [0.01, 0.025, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 0.975, 0.99]
+
+--- Tier 2: data/processed/who_europe_armenia_panel.parquet ---
+Shape: 2,177 rows x 27 cols | Regions: 7
+Epiweek span: 202101 – 202650 (311 weeks)
+week_end span: 2021-01-09 – 2026-12-19
+                   non_null  null  null_pct
+sari                   1248   929     42.67
+sari_inpatients        1193   984     45.20
+ili                    1844   333     15.30
+flunet_pos             1584   593     27.24
+flunet_total           1911   266     12.22
+positivity_rate        1427   750     34.45
+temp_mean              2177     0      0.00
+rh_mean                2177     0      0.00
+pm25_mean              1610   567     26.05
+pm25_max               1610   567     26.05
+no2_mean               1610   567     26.05
+o3_mean                1610   567     26.05
+pm25_extreme_days      1610   567     26.05
+pop                    2177     0      0.00
+
+WHO Tier-2 per-country non-missing weeks (out of 311):
+        sari  ili  flunet_pos  flunet_total  positivity_rate  temp_mean  pm25_mean
+region                                                                            
+ARM      280  283         225           289              214        311        230
+GEO      305  307         204           308              204        311        230
+BGR       58   36         175           305              175        311        230
+ROU      152  301         202           117               82        311        230
+EST      271  300         309           302              301        311        230
+POL        0  308         304           303              288        311        230
+LTU      182  309         165           287              163        311        230
+
+WHO missingness % by year:
+      sari   ili  positivity_rate  temp_mean  pm25_mean
+year                                                   
+2021  52.9  15.1             57.4        0.0      100.0
+2022  38.3  17.3             35.6        0.0       56.6
+2023  40.7  16.8             41.8        0.0        0.0
+2024  40.4  11.0             25.0        0.0        0.0
+2025  40.4  14.6             24.2        0.0        0.0
+2026  43.7  17.1             23.0        0.0        0.0
+
+INTEGRITY CHECKS: ALL PASSED (Saturday week_end, zero duplicates, unbroken 7-day spacing, exact schema).
