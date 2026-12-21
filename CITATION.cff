@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use respi-tsfm-bench in research, please cite it using this metadata. Replace [REPLACE_BEFORE_RELEASE] placeholders with verified author details and minted Zenodo DOI prior to archival release."
+message: "If you use respi-tsfm-bench in research, please cite it using this metadata."
 title: "respi-tsfm-bench: Zero-Shot Native-Covariate Time-Series Foundation Models for Population-Level Respiratory Surveillance Forecasting"
 version: 1.0.0
 date-released: "2026-12-21"
@@ -17,12 +17,12 @@ abstract: >
   real-time as_of backfill stress test, HAC Diebold-Mariano/Wilcoxon testing with BH-FDR
   correction, clinical error dossiers, and publication figures/tables.
 authors:
-  - family-names: "[REPLACE_BEFORE_RELEASE]"
-    given-names: "[REPLACE_BEFORE_RELEASE]"
-    affiliation: "[REPLACE_BEFORE_RELEASE: e.g., Yerevan State Medical University]"
-    orcid: "[REPLACE_BEFORE_RELEASE: https://orcid.org/0000-0000-0000-0000]"
-repository-code: "[REPLACE_BEFORE_RELEASE: https://github.com/<owner>/respi-tsfm-bench]"
-doi: "[REPLACE_BEFORE_RELEASE: 10.5281/zenodo.XXXXXXX]"
+  - family-names: "Khachatryan"
+    given-names: "Taron"
+    affiliation: "Faculty of General Medicine, Yerevan State Medical University after Mkhitar Heratsi, Yerevan, Armenia"
+    orcid: "https://orcid.org/0009-0005-3107-8518"
+repository-code: "https://github.com/Bombastik19/respi-tsfm-bench"
+# doi: "10.5281/zenodo.XXXXXXX"  # Uncomment and populate after Zenodo mints v1.0.0
 keywords:
   - respiratory surveillance
   - influenza forecasting

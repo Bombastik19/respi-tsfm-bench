@@ -75,14 +75,32 @@ def test_manuscript_and_consolidated_latex_valid() -> None:
     ms_path = MANUSCRIPT_DIR / "manuscript_draft.md"
     assert ms_path.exists()
     ms = ms_path.read_text(encoding="utf-8")
-    for heading in ("## Abstract", "## 1. Introduction", "## 2. Methods", "## 3. Results", "## 4. Discussion", "## 5. References"):
+    for heading in (
+        "## Abstract",
+        "## 1. Introduction",
+        "## 2. Methods",
+        "## 3. Results",
+        "## 4. Discussion",
+        "## Data and Code Availability",
+        "## Ethics Statement",
+        "## Funding and Competing Interests",
+        "## Author Contributions",
+        "## Model Licensing Disclosure",
+        "## 5. References",
+    ):
         assert heading in ms, f"Missing manuscript section: {heading}"
 
-    # Verify concise submission-ready abstract length <= 260 words
-    m = re.search(r"### Submission-Ready Short Abstract.*?\n\n(.*?)\n\n---", ms, flags=re.DOTALL)
-    assert m is not None, "Missing Submission-Ready Short Abstract block"
+    assert "Taron Khachatryan" in ms
+    assert "0009-0005-3107-8518" in ms
+    assert "[VERIFY" not in ms, "Unresolved [VERIFY ...] marker left in manuscript_draft.md"
+    assert "[REF:" not in ms, "Unresolved [REF: ...] tag left in manuscript_draft.md"
+    assert "15.7%" in ms, "Expected corrected post-peak percentage (15.7%) in Discussion"
+
+    # Verify concise structured abstract length <= 260 words
+    m = re.search(r"## Abstract\n\n(.*?)\n\n---", ms, flags=re.DOTALL)
+    assert m is not None, "Missing Abstract block"
     short_words = len(m.group(1).split())
-    assert 150 <= short_words <= 260, f"Short abstract word count out of bounds: {short_words}"
+    assert 150 <= short_words <= 260, f"Abstract word count out of bounds: {short_words}"
 
     tex_path = MANUSCRIPT_DIR / "tables_latex.tex"
     assert tex_path.exists()

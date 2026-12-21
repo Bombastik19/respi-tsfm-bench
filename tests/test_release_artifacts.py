@@ -36,6 +36,9 @@ def test_citation_cff_valid_metadata() -> None:
     txt = cff_path.read_text(encoding="utf-8")
     for key in ("cff-version: 1.2.0", "title:", "version:", "license: Apache-2.0", "authors:", "keywords:"):
         assert key in txt, f"Missing key in CITATION.cff: {key}"
+    for val in ("Khachatryan", "Taron", "0009-0005-3107-8518", "Bombastik19/respi-tsfm-bench"):
+        assert val in txt, f"Missing author/repo metadata in CITATION.cff: {val}"
+    assert "[REPLACE_BEFORE_RELEASE]" not in txt
 
 
 def test_readme_contains_headlines_repro_and_licenses() -> None:
@@ -52,9 +55,9 @@ def test_submission_checklist_covers_all_verify_markers() -> None:
     checklist = (REPO_ROOT / "manuscript" / "SUBMISSION_CHECKLIST.md").read_text(encoding="utf-8")
     draft = (REPO_ROOT / "manuscript" / "manuscript_draft.md").read_text(encoding="utf-8")
 
-    # Every manuscript [VERIFY ...] marker should be tracked in the checklist
+    # All manuscript [VERIFY ...] markers should now be resolved
     verify_hits = re.findall(r"\[VERIFY[^\]]*\]", draft)
-    assert len(verify_hits) >= 3, "Expected [VERIFY ...] markers in draft to track"
+    assert len(verify_hits) == 0, f"Unresolved [VERIFY ...] markers remain in draft: {verify_hits}"
     for keyword in ("TimesFM 3.0", "Chronos-2", "Mathis", "Zenodo", "medRxiv", "Research4Life", "New Armenian Medical Journal"):
         assert keyword in checklist, f"Missing section/item '{keyword}' in SUBMISSION_CHECKLIST.md"
     for journal in ("PLOS Digital Health", "JMIR Public Health & Surveillance", "BMC Medical Informatics & Decision Making", "PLOS Computational Biology"):

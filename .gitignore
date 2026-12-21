@@ -29,3 +29,9 @@ build/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Heavy prediction/ACI/backfill Parquets (archive via Zenodo instead of Git)
+results/predictions/*.parquet
+results/aci/*.parquet
+results/backfill/*.parquet
+results/predictions_dry_run/

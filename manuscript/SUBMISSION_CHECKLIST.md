@@ -8,20 +8,15 @@
 
 ### Every `[VERIFY ...]` Marker to Resolve Before Submission
 
-- [ ] **Section 1, Line 38 (`[VERIFY CITATION DETAILS BEFORE SUBMISSION: TimesFM 3.0 / Chronos-2 model cards & technical reports]`):**
-  - Confirm exact release date, parameter count, context window, and license identifier (**Google TimesFM 3.0 Non-Commercial License v1.0**) on `https://huggingface.co/google/timesfm-3.0-pytorch`.
-  - Confirm exact release date, parameter count, covariate API details, and **Apache-2.0** license on `https://huggingface.co/amazon/chronos-2`.
-- [ ] **Section 5, Ref 9 (`Das A, Kong W, Sen R, Zhou Y. ICML 2024` + `TimesFM 2.5 / 3.0 release notes & model cards`):**
-  - Verify exact ICML 2024 PMLR volume/pages for *TimesFM* (`Das et al., 2024`), and add separate dated citations/URLs for `google/timesfm-2.5-200m-pytorch` (Apache-2.0) and `google/timesfm-3.0-pytorch` (Non-Commercial v1.0).
-- [ ] **Section 5, Ref 10 (`Ansari AF, Stella L, Turkmen C, et al. Chronos TMLR 2024` + `Chronos-2 model card & technical report`):**
-  - Verify TMLR issue/article details for *Chronos*, and add the exact arXiv/technical report citation and URL for *Chronos-2*.
-- [ ] **Section 5, Ref 11 (`Mathis SM, Webber AE, León TM, et al. Nature Communications 2024`):**
-  - Verify exact volume, article number, and DOI for *Evaluation of FluSight influenza forecasting in the 2021–22 and 2022–23 seasons...* on `nature.com`.
+- [x] **Section 1, Line 38 (`[VERIFY CITATION DETAILS BEFORE SUBMISSION: TimesFM 3.0 / Chronos-2 model cards & technical reports]`):** Verified and replaced with Jain & Sen (Aug 31, 2026; TimesFM 3.0, 330M, Non-Commercial License v1.0) and Ansari et al. (Chronos-2, 120M, Apache-2.0, arXiv:2510.15821 / arXiv:2610.41956).
+- [x] **Section 5, Ref 9 (`Das A, Kong W, Sen R, Zhou Y. ICML 2024` + `TimesFM 2.5 / 3.0 release notes & model cards`):** Verified PMLR 235:10148–10167 and separated Jain & Sen (2026) model card citation.
+- [x] **Section 5, Ref 10 (`Ansari AF, Stella L, Turkmen C, et al. Chronos TMLR 2024` + `Chronos-2 model card & technical report`):** Verified arXiv:2403.07815 (TMLR, Oct 2024) and separated Chronos-2 citation (arXiv:2510.15821 / arXiv:2610.41956).
+- [x] **Section 5, Ref 11 (`Mathis SM, Webber AE, León TM, et al. Nature Communications 2024`):** Verified *Nature Communications* 2024;15(1):6289, doi:10.1038/s41467-024-50601-9.
 
 ### Pre-Submission Manuscript Polish
 
-- [ ] Replace the longer working abstract with the **248-word Submission-Ready Short Abstract** (if targeting journals with a strict 250–300 word limit).
-- [ ] Replace placeholder author metadata with verified full names, affiliations (e.g., Yerevan State Medical University), ORCID iDs, corresponding author email, CRediT contributor roles, funding statement, and competing interests statement.
+- [x] Replaced the longer working abstract with the **248-word Structured Abstract**.
+- [x] Filled in author metadata (Taron Khachatryan, YSMU, ORCID `0009-0005-3107-8518`, email, GitHub URL), CRediT roles, funding/competing interests, ethics, data/code availability, and model licensing disclosures.
 - [ ] Re-verify every figure and table cross-reference (`Table 1`, `Table 2A–B`, `Figures 1–5`, `Tables S1–S2`) after compiling `manuscript/tables_latex.tex`.
 - [ ] *(Recommended if timeline allows)* Re-pull updated CDC FluSight, NSSP, Open-Meteo, and WHO FluID/FluNet data in **March/April 2027** to complete the full `Oct 2026 – Mar 2027` prospective influenza wave before journal submission (note the early-season `Oct–Dec 2026` caveat if submitting earlier).
 - [ ] Run `python run_all_analysis.py --skip-backfill-fetch && pytest -v tests/` immediately before tagging the final submission commit.
@@ -31,7 +26,7 @@
 ## 2. Zenodo DOI Archival Release Steps
 
 - [ ] Confirm `.env`, `data/raw/`, and local caches are **excluded** via `.gitignore` (`git status` clean, zero secrets committed).
-- [ ] Fill in all `[REPLACE_BEFORE_RELEASE]` fields in `CITATION.cff` (authors, ORCID, GitHub URL; leave `doi:` blank until minted, or update right after first mint).
+- [x] Fill in author metadata, ORCID, and GitHub URL in `CITATION.cff` (`doi:` commented out until Zenodo mints `v1.0.0`).
 - [ ] Link the GitHub repository to **Zenodo** (`https://zenodo.org` → GitHub integration → toggle ON).
 - [ ] Decide archival payload for `results/predictions/` (~105 MB across 62 Parquets + `results/aci/` + `results/backfill/`): either include via Git LFS or upload as a versioned zip archive directly to the Zenodo release record with SHA-256 checksums (`sha256sum phase3_4_predictions.zip`).
 - [ ] Create GitHub Release tag **`v1.0.0`** with release notes summarizing Phases 0–8 and exact test count.

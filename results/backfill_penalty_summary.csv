@@ -1,0 +1,9 @@
+season,model,covariate_set,horizon_group,n,wis_finalized,wis_real_time,backfill_penalty_wis,penalty_pct,cov80_finalized,cov80_real_time
+2025-2026,chronos_2,env_holiday_ed,h1_4,5712,84.62,81.56,-3.06,-3.62,0.793,0.78
+2025-2026,chronos_2,env_holiday_ed,h5_8,5712,110.63,103.8,-6.83,-6.17,0.774,0.791
+2025-2026,lgbm_quantile,env_holiday_ed,h1_4,5712,61.52,60.67,-0.86,-1.39,0.686,0.661
+2025-2026,lgbm_quantile,env_holiday_ed,h5_8,5712,69.95,67.65,-2.3,-3.29,0.621,0.613
+2025-2026,lgbm_quantile,univariate,h1_4,5712,63.23,62.99,-0.24,-0.38,0.694,0.678
+2025-2026,lgbm_quantile,univariate,h5_8,5712,75.09,72.31,-2.78,-3.7,0.617,0.623
+2025-2026,timesfm_3p0,env_holiday_ed,h1_4,5712,83.03,80.03,-3.01,-3.62,0.713,0.72
+2025-2026,timesfm_3p0,env_holiday_ed,h5_8,5712,124.36,115.88,-8.48,-6.82,0.784,0.791

@@ -20,6 +20,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import subprocess
 import sys
@@ -96,8 +97,22 @@ def verify_outputs() -> bool:
     return False
 
 
-def _run_stage(name: str, rel_script: str, extra_args: list[str], env: dict[str, str]) -> float:
-    cmd = [sys.executable, str(REPO_ROOT / rel_script), *extra_args]
+def _resolve_python() -> str:
+    """Use active interpreter if dependencies are present; fall back to local .venv."""
+    if importlib.util.find_spec("epiweeks") is not None:
+        return sys.executable
+    venv_py = REPO_ROOT / ".venv" / "bin" / "python"
+    if venv_py.exists():
+        print(
+            f"[INFO] Active interpreter ({sys.executable}) is missing project dependencies; "
+            f"using {venv_py} instead."
+        )
+        return str(venv_py)
+    return sys.executable
+
+
+def _run_stage(name: str, rel_script: str, extra_args: list[str], env: dict[str, str], python_exe: str) -> float:
+    cmd = [python_exe, str(REPO_ROOT / rel_script), *extra_args]
     print(f"\n>>> [{name}] Running: {' '.join([rel_script, *extra_args])}")
     t0 = time.perf_counter()
     subprocess.run(cmd, cwd=str(REPO_ROOT), env=env, check=True)
@@ -167,10 +182,11 @@ def main() -> None:
         ]
     )
 
+    python_exe = _resolve_python()
     total_t0 = time.perf_counter()
     timings: list[tuple[str, float]] = []
     for name, script, extra in stages:
-        dt = _run_stage(name, script, extra, env)
+        dt = _run_stage(name, script, extra, env, python_exe)
         timings.append((name, dt))
 
     total_dt = time.perf_counter() - total_t0
