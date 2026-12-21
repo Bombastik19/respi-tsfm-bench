@@ -1,0 +1,35 @@
+cff-version: 1.2.0
+message: "If you use respi-tsfm-bench in research, please cite it using this metadata. Replace [REPLACE_BEFORE_RELEASE] placeholders with verified author details and minted Zenodo DOI prior to archival release."
+title: "respi-tsfm-bench: Zero-Shot Native-Covariate Time-Series Foundation Models for Population-Level Respiratory Surveillance Forecasting"
+version: 1.0.0
+date-released: "2026-12-21"
+license: Apache-2.0
+type: software
+abstract: >
+  Reproducible dual-tier public-health forecasting benchmark comparing native-covariate
+  time-series foundation models (TimesFM 3.0, Chronos-2) and legacy univariate TimesFM 2.5
+  against classical baselines (Seasonal Naive 52w, Flat Persistence, AutoETS, Harmonic ARIMAX),
+  Global LightGBM Quantile Regression, and the official CDC FluSight Ensemble across US
+  influenza hospital admissions (Tier 1: 50 states + DC + US) and WHO Europe / Armenia
+  sentinel surveillance (Tier 2: SARI, ILI, FluNet positivity). Includes zero-leakage
+  rolling-origin protocols separating retrospective (2023-2026) from post-release
+  prospective (Oct-Dec 2026) splits, Adaptive Conformal Inference (ACI), a 2025-2026
+  real-time as_of backfill stress test, HAC Diebold-Mariano/Wilcoxon testing with BH-FDR
+  correction, clinical error dossiers, and publication figures/tables.
+authors:
+  - family-names: "[REPLACE_BEFORE_RELEASE]"
+    given-names: "[REPLACE_BEFORE_RELEASE]"
+    affiliation: "[REPLACE_BEFORE_RELEASE: e.g., Yerevan State Medical University]"
+    orcid: "[REPLACE_BEFORE_RELEASE: https://orcid.org/0000-0000-0000-0000]"
+repository-code: "[REPLACE_BEFORE_RELEASE: https://github.com/<owner>/respi-tsfm-bench]"
+doi: "[REPLACE_BEFORE_RELEASE: 10.5281/zenodo.XXXXXXX]"
+keywords:
+  - respiratory surveillance
+  - influenza forecasting
+  - time-series foundation models
+  - TimesFM
+  - Chronos-2
+  - adaptive conformal inference
+  - Armenia
+  - public health
+  - epidemiological forecasting
