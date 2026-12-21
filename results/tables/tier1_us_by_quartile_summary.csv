@@ -1,0 +1,41 @@
+model,covariate_set,label,pop_quartile,origin_set,n,wis,mase
+timesfm_3p0,env_holiday_ed,TimesFM 3.0 (+Env+ED),Q1,all_101,5252,13.128145054565564,0.8882602191560478
+timesfm_3p0,env_holiday_ed,TimesFM 3.0 (+Env+ED),Q2,all_101,5252,31.60889616883163,0.8235437544915882
+timesfm_3p0,env_holiday_ed,TimesFM 3.0 (+Env+ED),Q3,all_101,4820,68.29697623317502,0.8367007934356083
+timesfm_3p0,env_holiday_ed,TimesFM 3.0 (+Env+ED),Q4,all_101,5252,143.57879436618336,0.773189811224369
+timesfm_3p0,univariate,TimesFM 3.0 (Univ),Q1,all_101,5252,13.673361639247346,0.919791516989523
+timesfm_3p0,univariate,TimesFM 3.0 (Univ),Q2,all_101,5252,32.8671305074419,0.8587613790969453
+timesfm_3p0,univariate,TimesFM 3.0 (Univ),Q3,all_101,4820,72.03387164315083,0.8603748920638267
+timesfm_3p0,univariate,TimesFM 3.0 (Univ),Q4,all_101,5252,155.21367292831903,0.8176346829356775
+timesfm_2p5,univariate,TimesFM 2.5 (Univ),Q1,all_101,5252,14.514669607247688,0.9515909679168919
+timesfm_2p5,univariate,TimesFM 2.5 (Univ),Q2,all_101,5252,34.57341241161539,0.8770290257895874
+timesfm_2p5,univariate,TimesFM 2.5 (Univ),Q3,all_101,4820,75.95983278343675,0.8941197944909259
+timesfm_2p5,univariate,TimesFM 2.5 (Univ),Q4,all_101,5252,160.9084333257182,0.8385689156830601
+flusight_ensemble,reference,CDC FluSight Ens.,Q1,flusight_matched,4420,15.000087994804272,0.9861139052640466
+flusight_ensemble,reference,CDC FluSight Ens.,Q2,flusight_matched,4420,37.44486636194852,0.9672483848291729
+flusight_ensemble,reference,CDC FluSight Ens.,Q3,flusight_matched,4074,81.73648583335658,0.9666782995148624
+flusight_ensemble,reference,CDC FluSight Ens.,Q4,flusight_matched,4420,175.51716462543894,0.9113421428811038
+chronos_2,univariate,Chronos-2 (Univ),Q1,all_101,5252,14.60625607644159,0.973749226989925
+chronos_2,univariate,Chronos-2 (Univ),Q2,all_101,5252,36.104425540379566,0.9253981260172323
+chronos_2,univariate,Chronos-2 (Univ),Q3,all_101,4820,82.73996961680686,1.0018703194831498
+chronos_2,univariate,Chronos-2 (Univ),Q4,all_101,5252,168.85594059213057,0.910924453706998
+chronos_2,env_holiday_ed,Chronos-2 (+Env+ED),Q1,all_101,5252,15.635817612862844,1.052594434585734
+chronos_2,env_holiday_ed,Chronos-2 (+Env+ED),Q2,all_101,5252,39.956764214281165,1.017722514037252
+chronos_2,env_holiday_ed,Chronos-2 (+Env+ED),Q3,all_101,4820,85.77358683397496,1.034071419891907
+chronos_2,env_holiday_ed,Chronos-2 (+Env+ED),Q4,all_101,5252,179.9906782817687,0.9604465167564608
+harmonic_arimax,univariate,Harm. ARIMAX (Univ),Q1,all_101,5252,16.46487230767078,1.1115758437693912
+harmonic_arimax,univariate,Harm. ARIMAX (Univ),Q2,all_101,5252,39.518607595656285,1.005570305997544
+harmonic_arimax,univariate,Harm. ARIMAX (Univ),Q3,all_101,4820,80.21711561216003,0.9677506198064633
+harmonic_arimax,univariate,Harm. ARIMAX (Univ),Q4,all_101,5252,178.26802141257033,0.9316667283110416
+lgbm_quantile,env_holiday_ed,LightGBM (+Env+ED),Q1,all_101,5252,15.474361663248478,0.9338500337825512
+lgbm_quantile,env_holiday_ed,LightGBM (+Env+ED),Q2,all_101,5252,40.33156994016323,0.9547626504445959
+lgbm_quantile,env_holiday_ed,LightGBM (+Env+ED),Q3,all_101,4820,92.15636459780508,0.9907541708921035
+lgbm_quantile,env_holiday_ed,LightGBM (+Env+ED),Q4,all_101,5252,203.5090194067105,0.9450516498593821
+flat_persistence,univariate,Flat Persistence (Univ),Q1,all_101,5252,19.179484217652533,1.1272143678871764
+flat_persistence,univariate,Flat Persistence (Univ),Q2,all_101,5252,50.01038419226539,1.1386484224712936
+flat_persistence,univariate,Flat Persistence (Univ),Q3,all_101,4820,109.49435131396959,1.1462302663240975
+flat_persistence,univariate,Flat Persistence (Univ),Q4,all_101,5252,242.55671997969029,1.1109568537998242
+seasonal_naive_52w,univariate,Seasonal Naive 52w (Univ),Q1,all_101,5252,29.603439113142084,1.6905690563242786
+seasonal_naive_52w,univariate,Seasonal Naive 52w (Univ),Q2,all_101,5252,75.20239231615469,1.6548378524801202
+seasonal_naive_52w,univariate,Seasonal Naive 52w (Univ),Q3,all_101,4820,164.7225122176118,1.6839841467211922
+seasonal_naive_52w,univariate,Seasonal Naive 52w (Univ),Q4,all_101,5252,369.0667305576712,1.6786594296985726

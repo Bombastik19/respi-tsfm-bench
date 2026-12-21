@@ -1,0 +1,41 @@
+model,covariate_set,label,epi_phase,n,wis,mase
+timesfm_3p0,env_holiday_ed,TimesFM 3.0 (+Env+ED),inter_epidemic_baseline,8289,19.868243206759388,0.26786584472044334
+timesfm_3p0,env_holiday_ed,TimesFM 3.0 (+Env+ED),onset_acceleration,1549,109.76419014730631,1.2053907911240047
+timesfm_3p0,env_holiday_ed,TimesFM 3.0 (+Env+ED),peak_window,2914,179.7332150539326,2.404015762827155
+timesfm_3p0,env_holiday_ed,TimesFM 3.0 (+Env+ED),post_peak_decline,4582,78.31375566870878,1.0290326750771084
+timesfm_3p0,univariate,TimesFM 3.0 (Univ),inter_epidemic_baseline,8289,20.031118094021938,0.26319276653688767
+timesfm_3p0,univariate,TimesFM 3.0 (Univ),onset_acceleration,1549,128.66313110197578,1.338751494465602
+timesfm_3p0,univariate,TimesFM 3.0 (Univ),peak_window,2914,208.58498032816323,2.678021759151098
+timesfm_3p0,univariate,TimesFM 3.0 (Univ),post_peak_decline,4582,64.2634426832442,0.9082329477369839
+timesfm_2p5,univariate,TimesFM 2.5 (Univ),inter_epidemic_baseline,8289,20.811435862944094,0.2738044878640205
+timesfm_2p5,univariate,TimesFM 2.5 (Univ),onset_acceleration,1549,127.1883634903041,1.334983583840448
+timesfm_2p5,univariate,TimesFM 2.5 (Univ),peak_window,2914,215.10359261622781,2.6907315057611974
+timesfm_2p5,univariate,TimesFM 2.5 (Univ),post_peak_decline,4582,73.64381658923668,1.003160819758597
+flusight_ensemble,reference,CDC FluSight Ens.,inter_epidemic_baseline,8289,20.71169940948764,0.2778715912852464
+flusight_ensemble,reference,CDC FluSight Ens.,onset_acceleration,1549,155.4239736597364,1.5166764721897643
+flusight_ensemble,reference,CDC FluSight Ens.,peak_window,2914,214.7085617822332,2.6801926660923567
+flusight_ensemble,reference,CDC FluSight Ens.,post_peak_decline,4582,66.01816860514617,0.903000890744561
+chronos_2,univariate,Chronos-2 (Univ),inter_epidemic_baseline,8289,23.520681501022604,0.30472061971687553
+chronos_2,univariate,Chronos-2 (Univ),onset_acceleration,1549,138.4894501801979,1.487468132655847
+chronos_2,univariate,Chronos-2 (Univ),peak_window,2914,211.17374040975022,2.7744057008323773
+chronos_2,univariate,Chronos-2 (Univ),post_peak_decline,4582,89.5111609116472,1.139233927568124
+chronos_2,env_holiday_ed,Chronos-2 (+Env+ED),inter_epidemic_baseline,8289,26.691046280586118,0.3576543152377796
+chronos_2,env_holiday_ed,Chronos-2 (+Env+ED),onset_acceleration,1549,138.71684935997794,1.4167257419962644
+chronos_2,env_holiday_ed,Chronos-2 (+Env+ED),peak_window,2914,201.33409407763187,2.619066189215523
+chronos_2,env_holiday_ed,Chronos-2 (+Env+ED),post_peak_decline,4582,114.25324797171837,1.4828953074084448
+harmonic_arimax,univariate,Harm. ARIMAX (Univ),inter_epidemic_baseline,8289,24.773508216300776,0.32363996689480784
+harmonic_arimax,univariate,Harm. ARIMAX (Univ),onset_acceleration,1549,152.64211717843563,1.5664895438802942
+harmonic_arimax,univariate,Harm. ARIMAX (Univ),peak_window,2914,239.59693534526613,3.1479288425028957
+harmonic_arimax,univariate,Harm. ARIMAX (Univ),post_peak_decline,4582,75.81473044013312,1.0479277875257944
+lgbm_quantile,env_holiday_ed,LightGBM (+Env+ED),inter_epidemic_baseline,8289,31.108346373233204,0.39022405328777343
+lgbm_quantile,env_holiday_ed,LightGBM (+Env+ED),onset_acceleration,1549,142.50077706143244,1.3312995604071425
+lgbm_quantile,env_holiday_ed,LightGBM (+Env+ED),peak_window,2914,270.9554405578893,2.7875363799868973
+lgbm_quantile,env_holiday_ed,LightGBM (+Env+ED),post_peak_decline,4582,80.87313781323353,0.9939826868507359
+flat_persistence,univariate,Flat Persistence (Univ),inter_epidemic_baseline,8289,43.75260760579617,0.518759718064305
+flat_persistence,univariate,Flat Persistence (Univ),onset_acceleration,1549,192.05216842407285,1.6877538533413754
+flat_persistence,univariate,Flat Persistence (Univ),peak_window,2914,250.6815808739419,2.7605664728079367
+flat_persistence,univariate,Flat Persistence (Univ),post_peak_decline,4582,142.04233328483437,1.520994311239903
+seasonal_naive_52w,univariate,Seasonal Naive 52w (Univ),inter_epidemic_baseline,8289,72.14033779708048,0.8177663470704067
+seasonal_naive_52w,univariate,Seasonal Naive 52w (Univ),onset_acceleration,1549,287.2061344236425,2.567229923716512
+seasonal_naive_52w,univariate,Seasonal Naive 52w (Univ),peak_window,2914,341.68098756958744,3.542558849875666
+seasonal_naive_52w,univariate,Seasonal Naive 52w (Univ),post_peak_decline,4582,225.2918298656579,2.472277336874716
