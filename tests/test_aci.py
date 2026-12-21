@@ -110,3 +110,15 @@ def test_backfill_snapshot_causal_barrier_and_notebook() -> None:
 
     nb = json.loads((REPO_ROOT / "notebooks" / "kaggle_phase5_backfill_tsfm.ipynb").read_text(encoding="utf-8"))
     assert nb["nbformat"] == 4
+
+
+def test_aci_pop_quartile_effective_gamma_rescaled() -> None:
+    parts = [_make_synthetic_preds(n_origins=20, under_cover=True, region=f"S{i}", pop_q="Q4") for i in range(10)]
+    df = pd.concat(parts, ignore_index=True)
+    h1 = df.loc[df["horizon"] == 1].copy()
+    cal = run_aci_calibration(h1, gamma=0.05, window=40, min_calib=5, group_by="pop_quartile")
+    # Max step in alpha_t_80 between consecutive origins with 10 regions must be <= ~gamma (0.05),
+    # NOT 10 * gamma (0.50).
+    alpha_seq = cal.groupby("origin_date")["alpha_t_80"].first().to_numpy()
+    max_step = float(np.max(np.abs(np.diff(alpha_seq))))
+    assert max_step <= 0.05 + 1e-9

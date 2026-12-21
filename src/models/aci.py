@@ -109,8 +109,12 @@ def run_aci_calibration(
 
     for (_grp, _h), idx_arr in df.groupby([group_by, "horizon"], sort=False).groups.items():
         pos = np.asarray(idx_arr)
-        # Process chronologically origin-by-origin so all regions in a pop_quartile share
-        # the exact same causal information set at each origin_date.
+        # Primary mode is group_by="region" (eff_gamma == gamma).
+        # For group_by="pop_quartile", rescale learning rate by 1 / n_regions_in_group so
+        # each weekly origin shifts alpha_t by ~gamma rather than ~13 * gamma.
+        n_regions_in_grp = int(df.loc[pos, "region"].nunique())
+        eff_gamma = (gamma / max(n_regions_in_grp, 1)) if group_by == "pop_quartile" else gamma
+
         alpha_80 = 0.20
         alpha_95 = 0.05
         scores: deque[float] = deque(maxlen=window)
@@ -130,8 +134,8 @@ def run_aci_calibration(
                         scores.append(float(e_s))
                         err_80 = 0.0 if (zl80_iss <= zy_i <= zh80_iss) else 1.0
                         err_95 = 0.0 if (zl95_iss <= zy_i <= zh95_iss) else 1.0
-                        alpha_80 = float(np.clip(alpha_80 + gamma * (0.20 - err_80), 0.001, 0.999))
-                        alpha_95 = float(np.clip(alpha_95 + gamma * (0.05 - err_95), 0.001, 0.999))
+                        alpha_80 = float(np.clip(alpha_80 + eff_gamma * (0.20 - err_80), 0.001, 0.999))
+                        alpha_95 = float(np.clip(alpha_95 + eff_gamma * (0.05 - err_95), 0.001, 0.999))
                 else:
                     still_pending.append(item)
             pending = still_pending
@@ -337,9 +341,9 @@ def main() -> None:
     mp = (df_ph["tier"] == "tier1_us") & (df_ph["aci_group"] == "region") & (df_ph["epi_phase"].isin(["onset_acceleration", "peak_window"]))
     print(df_ph.loc[mp, ["model", "covariate_set", "epi_phase", "n", "raw_cov80", "aci_cov80", "raw_cov95", "aci_cov95", "aci_w80", "aci_w95"]].round(3).to_string(index=False))
 
-    print("\n=== ACI Q1 (SMALL/RURAL) vs Q4 (LARGE/URBAN) — US TIER 1 (group_by=region, RETRO h=1..4) ===")
-    mq = (df_qt["aci_group"] == "region") & (df_qt["pop_quartile"].isin(["Q1", "Q4"]))
-    print(df_qt.loc[mq, ["model", "covariate_set", "pop_quartile", "n", "raw_cov80", "aci_cov80", "raw_cov95", "aci_cov95", "aci_w80", "aci_w95"]].round(3).to_string(index=False))
+    print("\n=== ACI Q1 (SMALL/RURAL) vs Q4 (LARGE/URBAN) — US TIER 1 (group_by=region [PRIMARY] vs pop_quartile [RESCALED], RETRO h=1..4) ===")
+    mq = df_qt["pop_quartile"].isin(["Q1", "Q4"])
+    print(df_qt.loc[mq, ["model", "covariate_set", "aci_group", "pop_quartile", "n", "raw_cov80", "aci_cov80", "raw_cov95", "aci_cov95", "aci_w80", "aci_w95"]].round(3).to_string(index=False))
 
     print("\n=== ACI TIER 2 WHO (ARMENIA + ALL WHO, RETRO h=1..4) ===")
     mw = (df_ov["tier"].str.startswith("tier2")) & (df_ov["split"] == "retrospective") & (df_ov["horizon_group"] == "h1_4")

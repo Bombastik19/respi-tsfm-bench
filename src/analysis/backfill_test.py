@@ -379,10 +379,15 @@ def main() -> None:
     parser.add_argument("--source", default="auto", choices=["auto", "epidatpy", "hubverse"])
     parser.add_argument("--models", default="lgbm", help="Comma-separated: lgbm,timesfm3,chronos2")
     parser.add_argument("--batch-size", type=int, default=16)
+    parser.add_argument("--summarize-only", action="store_true", help="Recompute penalty summary across existing Parquet files in results/backfill/.")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 
     BACKFILL_DIR.mkdir(parents=True, exist_ok=True)
+    if args.summarize_only:
+        _compute_penalty_table(args.season)
+        return
+
     us_panel = pd.read_parquet(PROCESSED_DIR / "us_weekly_panel.parquet")
     snap, origins, src_used = _build_snapshots_bundle(us_panel, args.season, source=args.source, force=args.force)
     print(f"Season {args.season}: {len(origins)} origins ({origins[0].date()} .. {origins[-1].date()}) | source={src_used}")
