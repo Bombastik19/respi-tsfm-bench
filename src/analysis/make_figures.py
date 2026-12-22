@@ -314,18 +314,19 @@ def build_table1_and_fig1(lb: pd.DataFrame, stats_us: pd.DataFrame) -> str:
     md_lines = [
         "# Table 1. Tier 1 US Influenza Hospital Admissions (50 States + DC): Retrospective vs. Post-Release Prospective Leaderboard",
         "",
-        "Full training history (`history=full`). Strictly separates Retrospective (2023–2026: 101 weekly origins, 85 FluSight-matched) from post-release Prospective holdout (Oct–Dec 2026, after TimesFM 3.0's Aug 31, 2026 release: 11 early-season origins, `n=1,734`).",
+        "Full training history (`history=full`). Strictly separates Retrospective (2023–2026: 101 weekly origins, 85 FluSight-matched) from post-release Prospective holdout (Oct–Dec 2026, after TimesFM 3.0's Aug 31, 2026 release: 11 weekly origins of which 10 had realized outcomes, `n=1,734`).",
         "",
         "| Model | Covariate Tier | Retro h=1–4 All-101 WIS (MASE, Cov80) | Retro h=1–4 FS-85 WIS (MASE, Cov80) | Retro h=5–8 All-101 WIS (Cov80) | Prosp. h=1–4 WIS (MASE, Cov80) |",
         "| :--- | :--- | ---: | ---: | ---: | ---: |",
     ]
     for r in rows:
         c_all = (
-            f"{_fmt_num(r['r14_all_wis'])} ({_fmt_num(r['r14_all_mase'], 3)}, {_fmt_pct(r['r14_all_cov80'])})"
+            f"{_fmt_num(r['r14_all_wis'])}{r['r14_mark']} ({_fmt_num(r['r14_all_mase'], 3)}, {_fmt_pct(r['r14_all_cov80'])})"
             if r["r14_all_wis"] is not None
             else "-- (85 origins only)"
         )
-        c_fs = f"{_fmt_num(r['r14_fs_wis'])}{r['r14_mark']} ({_fmt_num(r['r14_fs_mase'], 3)}, {_fmt_pct(r['r14_fs_cov80'])})"
+        c_fs_mark = r["r14_mark"] if r["model"] == "flusight_ensemble" else ""
+        c_fs = f"{_fmt_num(r['r14_fs_wis'])}{c_fs_mark} ({_fmt_num(r['r14_fs_mase'], 3)}, {_fmt_pct(r['r14_fs_cov80'])})"
         c_r58 = (
             f"{_fmt_num(r['r58_wis'])}{r['r58_mark']} ({_fmt_pct(r['r58_cov80'])})"
             if r["r58_wis"] is not None
@@ -337,7 +338,7 @@ def build_table1_and_fig1(lb: pd.DataFrame, stats_us: pd.DataFrame) -> str:
     md_lines.extend(
         [
             "",
-            "*Significance markers* (paired two-sided tests vs. `TimesFM 3.0 (+Env+ED)` with step-up Benjamini–Hochberg FDR correction within split × horizon family): `*` DM HAC `q < 0.05`; `†` Wilcoxon signed-rank `q < 0.05`. Note: in the early-season Prospective holdout (`Oct–Dec 2026`), `CDC FluSight Ensemble` significantly outperformed `TimesFM 3.0 (+Env+ED)` (44.73 vs. 55.67; DM `q = 0.030`, Wilcoxon `q = 0.013`).",
+            "*Significance markers* (paired two-sided tests vs. `TimesFM 3.0 (+Env+ED)` with step-up Benjamini–Hochberg FDR correction within split × horizon family): `*` DM HAC `q < 0.05`; `†` Wilcoxon signed-rank `q < 0.05`. Retrospective `h=1–4` markers appear on `All-101` for the 7 tested non-FluSight models and on `FS-85` for `CDC FluSight Ens.` (Fig 1A displays the same retrospective `h=1–4` family markers alongside FS-85 bars). Note: in the early-season Prospective holdout (`Oct–Dec 2026`), `CDC FluSight Ensemble` significantly outperformed `TimesFM 3.0 (+Env+ED)` (44.73 vs. 55.67; DM `q = 0.030`, Wilcoxon `q = 0.013`).",
             "",
             f"*US National aggregate (separate scale, n=404 retrospective h=1–4 origins)*: `TimesFM 3.0 (+Env+ED)` WIS = **{nat_tfm3:,.1f}** vs. `CDC FluSight Ensemble` WIS = **{nat_fs:,.1f}** (**{nat_rel:+.1f}%**, `n=340` FluSight-matched).",
             "",
@@ -364,11 +365,12 @@ def build_table1_and_fig1(lb: pd.DataFrame, stats_us: pd.DataFrame) -> str:
         mk_r58 = r["r58_mark"].replace("†", r"$\dagger$")
         mk_p14 = r["p14_mark"].replace("†", r"$\dagger$")
         c_all = (
-            f"{_fmt_num(r['r14_all_wis'])} ({_fmt_num(r['r14_all_mase'], 3)}, {_fmt_pct_tex(r['r14_all_cov80'])})"
+            f"{_fmt_num(r['r14_all_wis'])}{mk_r14} ({_fmt_num(r['r14_all_mase'], 3)}, {_fmt_pct_tex(r['r14_all_cov80'])})"
             if r["r14_all_wis"] is not None
             else "--"
         )
-        c_fs = f"{_fmt_num(r['r14_fs_wis'])}{mk_r14} ({_fmt_num(r['r14_fs_mase'], 3)}, {_fmt_pct_tex(r['r14_fs_cov80'])})"
+        c_fs_mark = mk_r14 if r["model"] == "flusight_ensemble" else ""
+        c_fs = f"{_fmt_num(r['r14_fs_wis'])}{c_fs_mark} ({_fmt_num(r['r14_fs_mase'], 3)}, {_fmt_pct_tex(r['r14_fs_cov80'])})"
         c_r58 = (
             f"{_fmt_num(r['r58_wis'])}{mk_r58} ({_fmt_pct_tex(r['r58_cov80'])})"
             if r["r58_wis"] is not None
@@ -384,7 +386,7 @@ def build_table1_and_fig1(lb: pd.DataFrame, stats_us: pd.DataFrame) -> str:
             r"\end{tabular}",
             r"\vspace{2pt}",
             r"\begin{minipage}{0.98\textwidth}\scriptsize",
-            r"\textit{Notes:} Lower WIS and MASE are better; nominal Cov80 is 80.0\%. FS-85 denotes the exact 85 retrospective weekly origins matched to CDC FluSight Ensemble ($n=17{,}334$ state-week-horizon observations); All-101 has $n=20{,}576$ ($h$=1--4) and $n=20{,}556$ ($h$=5--8); Prospective has 11 early-season origins ($n=1{,}734$). Significance markers compare against TimesFM~3.0 (+Env+ED) with step-up BH-FDR within each split $\times$ horizon family: $^*$HAC DM $q<0.05$; $^{\dagger}$Wilcoxon $q<0.05$. Separate US National aggregate (retrospective $h$=1--4): TimesFM~3.0 (+Env+ED) WIS = 2,614.1 ($n=404$) vs.\ CDC FluSight Ensemble WIS = 3,278.8 ($n=340$, $-20.3\%$).",
+            r"\textit{Notes:} Lower WIS and MASE are better; nominal Cov80 is 80.0\%. FS-85 denotes the exact 85 retrospective weekly origins matched to CDC FluSight Ensemble ($n=17{,}334$ state-week-horizon observations); All-101 has $n=20{,}576$ ($h$=1--4) and $n=20{,}556$ ($h$=5--8); Prospective has 11 weekly origins of which 10 had realized outcomes ($n=1{,}734$). Significance markers compare against TimesFM~3.0 (+Env+ED) with step-up BH-FDR within each split $\times$ horizon family: $^*$HAC DM $q<0.05$; $^{\dagger}$Wilcoxon $q<0.05$. Retrospective $h$=1--4 markers are placed on All-101 for the 7 tested non-FluSight models and on FS-85 for CDC FluSight Ens.\ (Fig~1A displays the same retrospective $h$=1--4 family markers alongside FS-85 bars). Separate US National aggregate (retrospective $h$=1--4): TimesFM~3.0 (+Env+ED) WIS = 2,614.1 ($n=404$) vs.\ CDC FluSight Ensemble WIS = 3,278.8 ($n=340$, $-20.3\%$).",
             r"\end{minipage}",
             r"\end{table*}",
         ]
@@ -871,7 +873,8 @@ def build_fig4_scarcity_and_backfill(lb: pd.DataFrame) -> None:
         if cov == "env_holiday_ed":
             for xi, h_name, yi, ci in zip(x_h, hist_order, ys, c80s):
                 y_anchor = max(yi, float(lgbm_univ_sub.loc[h_name, "wis"]))
-                ax1.text(xi, y_anchor + 2.4, f"{yi:.1f}\n(Cov80 {ci:.0f}%)", ha="center", va="bottom", fontsize=6.4, color=col, fontweight="bold")
+                y_off = 4.6 if h_name == "52w" else 2.6
+                ax1.text(xi, y_anchor + y_off, f"{yi:.1f}\n(Cov80 {ci:.0f}%)", ha="center", va="bottom", fontsize=6.4, color=col, fontweight="bold")
 
     # Zero-shot horizontal reference lines
     refs = [
@@ -886,6 +889,7 @@ def build_fig4_scarcity_and_backfill(lb: pd.DataFrame) -> None:
 
     ax1.set_xticks(x_h)
     ax1.set_xticklabels(hist_labels, fontsize=8.0)
+    ax1.set_xlim(-0.38, 3.38)
     ax1.set_ylim(56, 122)
     ax1.set_ylabel("Mean Decile-WIS (lower is better)")
     ax1.set_xlabel("LightGBM Training History Window")
@@ -946,7 +950,7 @@ def build_fig4_scarcity_and_backfill(lb: pd.DataFrame) -> None:
     save_fig(fig, "fig4_scarcity_and_backfill")
 
 
-def build_table2_and_fig5(lb: pd.DataFrame, arm_lb: pd.DataFrame, rt: pd.DataFrame) -> tuple[str, str]:
+def build_table2_and_fig5(lb: pd.DataFrame, arm_lb: pd.DataFrame, rt: pd.DataFrame, bl: pd.DataFrame) -> tuple[str, str]:
     # --- Table 2A: Tier 2 Armenia + All WHO Europe (Strictly Separated by Target) ---
     targets = [
         ("tier2_who_sari", "sari", "SARI Hospitalizations (counts)", 2),
@@ -1029,7 +1033,7 @@ def build_table2_and_fig5(lb: pd.DataFrame, arm_lb: pd.DataFrame, rt: pd.DataFra
             r"\end{tabular}",
             r"\vspace{2pt}",
             r"\begin{minipage}{0.96\textwidth}\scriptsize",
-            r"\textit{Notes:} WHO Europe comparators: ARM, GEO, BGR, ROU, EST, POL, LTU. Retrospective $h$=1--4: SARI ($n=404$ ARM, $n=1{,}848$--$1{,}882$ all WHO), ILI ($n=404$ ARM, $n=2{,}464$--$2{,}524$ all WHO), FluNet Positivity ($n=357$ ARM, $n=2{,}370$ all WHO). ARM Prospective $h$=1--4 has $n=30$ (9 origins; underpowered for confirmatory significance).",
+            r"\textit{Notes:} WHO Europe comparators: ARM, GEO, BGR, ROU, EST, POL, LTU. Retrospective $h$=1--4: SARI ($n=404$ ARM, $n=1{,}848$--$1{,}882$ all WHO), ILI ($n=404$ ARM, $n=2{,}464$--$2{,}524$ all WHO), FluNet Positivity ($n=357$ ARM, $n=2{,}370$ all WHO). ARM Prospective $h$=1--4 has $n=30$ (9 origins; underpowered for confirmatory significance). Bold denotes lowest retrospective WIS within each target and scope (ARM prospective $n=30$ is left unbolded due to small sample size).",
             r"\end{minipage}",
             r"\end{table*}",
         ]
@@ -1047,12 +1051,27 @@ def build_table2_and_fig5(lb: pd.DataFrame, arm_lb: pd.DataFrame, rt: pd.DataFra
     t25_us_s, t25_us_v = _rt("timesfm_2p5", "tier1_us", "univariate")
     t25_sa_s, t25_sa_v = _rt("timesfm_2p5", "tier2_who_sari", "univariate")
 
+    def _bl_rt(model: str, tier: str, cov: str) -> float:
+        row = bl.loc[
+            (bl["model"] == model)
+            & (bl["tier"] == tier)
+            & (bl["covariate_set"] == cov)
+            & (bl["history"] == "full")
+            & (bl["horizon_group"] == "h1_4")
+        ].iloc[0]
+        return float(row["runtime_s"])
+
+    lgbm_us_s = _bl_rt("lgbm_quantile", "tier1_us", "env_holiday_ed")
+    lgbm_sa_s = _bl_rt("lgbm_quantile", "tier2_who_sari", "env_holiday")
+    ari_us_s = _bl_rt("harmonic_arimax", "tier1_us", "env_holiday_ed")
+    ari_sa_s = _bl_rt("harmonic_arimax", "tier2_who_sari", "env_holiday")
+
     dep_rows = [
         ("TimesFM 3.0", "Non-Commercial Research (Google)", "Univariate + Past & Future Cov.", f"T4 GPU: {t3_us_s:.1f}s US / {t3_sa_s:.1f}s WHO SARI", f"{t3_us_v:,.1f} / {t3_sa_v:,.1f} MB", "Research benchmark only (license restricts routine NCDC ops)"),
         ("Chronos-2", "Apache-2.0 (Amazon)", "Univariate + Past & Future Cov.", f"T4 GPU: {c2_us_s:.1f}s US / {c2_sa_s:.1f}s WHO SARI", f"{c2_us_v:,.1f} / {c2_sa_v:,.1f} MB", "Primary open-license TSFM for Armenia NCDC (+ACI)"),
-        ("TimesFM 2.5", "Apache-2.0 (Google)", "Univariate only", f"T4 GPU: {t25_us_s:.1f}s US / {t25_sa_s:.1f}s WHO SARI", f"{t25_us_v:,.1f} / {t25_sa_v:,.1f} MB", "Open-license univariate fallback (strong WHO ILI/SARI)"),
-        ("Global LightGBM Quantile", "MIT (Microsoft)", "Univariate + Past & Future Cov.", "CPU-only (<10s WHO; minutes US)", "N/A (CPU RAM)", "Co-primary tabular model (#1 ARM SARI 22.93) + per-region ACI"),
-        ("Harmonic ARIMAX", "BSD-3 / Apache-2.0 (statsforecast)", "Fourier + Past Cov.", "CPU-only (minutes US; <1 min WHO)", "N/A (CPU RAM)", "Transparent classical comparator for auditability"),
+        ("TimesFM 2.5", "Apache-2.0 (Google)", "Univariate core (evaluated univariate)", f"T4 GPU: {t25_us_s:.1f}s US / {t25_sa_s:.1f}s WHO SARI", f"{t25_us_v:,.1f} / {t25_sa_v:,.1f} MB", "Open-license univariate fallback (strong WHO ILI/SARI)"),
+        ("Global LightGBM Quantile", "MIT (Microsoft)", "Univariate + Past & Future Cov.", f"CPU: {lgbm_us_s:,.1f}s ({lgbm_us_s/60:.1f} min) US / {lgbm_sa_s:.1f}s ({lgbm_sa_s/60:.1f} min) WHO SARI", "N/A (CPU RAM)", "Co-primary tabular model (#1 ARM SARI 22.93) + per-region ACI"),
+        ("Harmonic ARIMAX", "BSD-3 / Apache-2.0 (statsforecast)", "Fourier + Past Cov.", f"CPU: {ari_us_s:,.1f}s ({ari_us_s/60:.1f} min) US / {ari_sa_s:.1f}s ({ari_sa_s/60:.1f} min) WHO SARI", "N/A (CPU RAM)", "Transparent classical comparator for auditability"),
         ("CDC FluSight Ensemble", "Public Domain (US CDC Hub)", "Multi-team reference hub", "Published weekly (US only)", "N/A", "Reference benchmark only (not available for Armenia)"),
     ]
 
@@ -1060,7 +1079,7 @@ def build_table2_and_fig5(lb: pd.DataFrame, arm_lb: pd.DataFrame, rt: pd.DataFra
         [
             "## Table 2B. Practical Deployment & Licensing Matrix for Armenia NCDC",
             "",
-            "| Model | License | Covariate Support | Runtime (Kaggle T4 / CPU) | Peak VRAM (US / WHO SARI) | Operational Recommendation |",
+            "| Model | License | Covariate Support | Full-Backtest Runtime (112 US / 113 WHO) | Peak VRAM (US / WHO SARI) | Operational Recommendation |",
             "| :--- | :--- | :--- | :--- | :--- | :--- |",
         ]
     )
@@ -1071,15 +1090,32 @@ def build_table2_and_fig5(lb: pd.DataFrame, arm_lb: pd.DataFrame, rt: pd.DataFra
         r"\label{tab:deployment_matrix}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{4pt}",
-        r"\begin{tabular}{p{2.3cm}p{2.6cm}p{2.4cm}p{2.9cm}p{2.1cm}p{3.4cm}}",
+        r"\begin{tabular}{p{2.2cm}p{2.4cm}p{2.3cm}p{3.4cm}p{2.0cm}p{3.3cm}}",
         r"\toprule",
-        r"Model & License & Covariate Support & Runtime (T4 / CPU) & Peak VRAM (US / SARI) & NCDC Recommendation \\",
+        r"Model & License & Covariate Support & Full-Backtest Runtime (112 US / 113 WHO) & Peak VRAM (US / SARI) & NCDC Recommendation \\",
         r"\midrule",
     ]
     for r in dep_rows:
         md_lines.append("| " + " | ".join(r) + " |")
         tex_2b.append(" & ".join(tex_escape(x) for x in r) + r" \\")
-    tex_2b.extend([r"\bottomrule", r"\end{tabular}", r"\end{table*}"])
+    md_lines.extend(
+        [
+            "",
+            "*Notes:* Runtimes are logged full-backtest totals spanning 112 US / 113 WHO SARI rolling origins (including per-origin retraining for CPU baselines). Per weekly WHO origin, TSFM GPU inference is `<0.5s` (`0.20s` Chronos-2, `0.34s` TimesFM 3.0/2.5), and single-country weekly CPU inference is `<0.5s` (`~3.0–3.6s` per 7-country WHO refit).",
+            "",
+        ]
+    )
+    tex_2b.extend(
+        [
+            r"\bottomrule",
+            r"\end{tabular}",
+            r"\vspace{2pt}",
+            r"\begin{minipage}{0.96\textwidth}\scriptsize",
+            r"\textit{Notes:} Runtimes are logged full-backtest totals spanning 112 US / 113 WHO SARI rolling origins (including per-origin retraining for CPU baselines). Per weekly WHO origin, TSFM GPU inference is $<$0.5\,s (0.20\,s Chronos-2, 0.34\,s TimesFM~3.0/2.5), and single-country weekly CPU inference is $<$0.5\,s ($\sim$3.0--3.6\,s per 7-country WHO refit).",
+            r"\end{minipage}",
+            r"\end{table*}",
+        ]
+    )
 
     (TABLES_DIR / "table2_tier2_and_deployment.md").write_text("\n".join(md_lines) + "\n", encoding="utf-8")
     tex_2a_s = "\n".join(tex_2a)
@@ -1192,7 +1228,7 @@ def build_table2_and_fig5(lb: pd.DataFrame, arm_lb: pd.DataFrame, rt: pd.DataFra
         zorder=5,
     )
     ax_ar.annotate(
-        "Dec 13–20 PM2.5 inversion\n(17.4 µg/m³, z=+2.01; pos +26.2%):\ny=205 vs 87 (Dec 20: y=285)",
+        "Dec 13–20 PM2.5 inversion\n(17.4 µg/m³, z=+2.01; pos 0%→26.2%):\ny=205 vs 87 (Dec 20: y=285)",
         xy=(pd.Timestamp("2025-12-13"), 205),
         xytext=(pd.Timestamp("2025-05-02"), 192),
         fontsize=6.3,
@@ -1283,6 +1319,7 @@ def main() -> None:
     lb = pd.read_csv(RESULTS_DIR / "gate4_unified_leaderboard.csv")
     arm_lb = pd.read_csv(RESULTS_DIR / "gate4_armenia_leaderboard.csv")
     rt = pd.read_csv(DEFAULT_PREDICTIONS_DIR / "tsfm_runtime_metrics.csv")
+    bl = pd.read_csv(DEFAULT_PREDICTIONS_DIR / "baseline_leaderboard.csv")
     stats_us = pd.read_csv(TABLES_DIR / "stats_tier1_us_overall.csv")
     stats_phase = pd.read_csv(TABLES_DIR / "stats_tier1_us_by_phase.csv")
 
@@ -1290,7 +1327,7 @@ def main() -> None:
     build_fig2_turning_points_and_equity(stats_phase)
     build_fig3_aci_calibration()
     build_fig4_scarcity_and_backfill(lb)
-    tex2a, tex2b = build_table2_and_fig5(lb, arm_lb, rt)
+    tex2a, tex2b = build_table2_and_fig5(lb, arm_lb, rt, bl)
     write_consolidated_latex(tex1, tex2a, tex2b)
 
     print("Phase 7 figures & tables generated successfully.")

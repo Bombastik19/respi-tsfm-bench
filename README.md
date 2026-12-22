@@ -2,6 +2,7 @@
 
 [![Code License: Apache-2.0](https://img.shields.io/badge/Code_License-Apache--2.0-blue.svg)](LICENSE)
 [![Data: 100% Public / Zero IRB](https://img.shields.io/badge/Data-100%25_Public_/_Zero_IRB-green.svg)](#data-sources--ethical-governance)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25499040.svg)](https://doi.org/10.5281/zenodo.25499040)
 
 A reproducible, zero-leakage public-health forecasting benchmark comparing native-covariate time-series foundation models (**TimesFM 3.0**, **Chronos-2**) and legacy univariate **TimesFM 2.5** against strong classical, tabular, and operational ensemble baselines (**Seasonal Naive 52w**, **Flat Persistence**, **AutoETS**, **Harmonic ARIMAX**, **Global LightGBM Quantile**, **CDC FluSight Ensemble**) across **US influenza hospitalizations (Tier 1)** and **Armenia / WHO Europe sentinel surveillance (Tier 2)**.
 
@@ -145,4 +146,4 @@ respi-tsfm-bench/
 
 ## Citation
 
-See [CITATION.cff](CITATION.cff) (complete the `[REPLACE_BEFORE_RELEASE]` placeholders after minting the Zenodo DOI).
+See [CITATION.cff](CITATION.cff) or cite the archived v1.0.0 release via Zenodo: [https://doi.org/10.5281/zenodo.25499040](https://doi.org/10.5281/zenodo.25499040).

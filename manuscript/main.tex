@@ -1,0 +1,558 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{lineno}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\definecolor{linkblue}{RGB}{15,65,140}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue,breaklinks=true]{hyperref}
+
+\graphicspath{{figures/}{../results/figures/}}
+
+\hypersetup{
+  pdftitle={Zero-Shot Native-Covariate Time-Series Foundation Models for Population-Level Respiratory Surveillance Forecasting: A Dual-Tier US and Armenia/WHO Europe Benchmark},
+  pdfauthor={Taron Khachatryan},
+  pdfkeywords={respiratory surveillance, influenza forecasting, time-series foundation models, TimesFM 3.0, Chronos-2, adaptive conformal inference, Armenia, public health}
+}
+
+\pagestyle{plain}
+\setstretch{1.15}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+
+% ============================================================================
+% TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.2in}
+
+\begin{center}
+{\LARGE\bfseries Zero-Shot Native-Covariate Time-Series Foundation Models for Population-Level Respiratory Surveillance Forecasting:\\[0.35em] A Dual-Tier US and Armenia/WHO Europe Benchmark\par}
+
+\vspace{1.6em}
+
+{\large\bfseries Taron Khachatryan\par}
+
+\vspace{0.8em}
+
+{\normalsize Faculty of General Medicine, Yerevan State Medical University after Mkhitar Heratsi,\\ Yerevan, Armenia\par}
+
+\vspace{1.2em}
+
+\begin{tabular}{@{}rl@{}}
+\textbf{ORCID:} & \url{https://orcid.org/0009-0005-3107-8518} \\[0.25em]
+\textbf{Correspondence:} & \href{mailto:taronkh@gmail.com}{taronkh@gmail.com} \\[0.25em]
+\textbf{Code Repository:} & \url{https://github.com/Bombastik19/respi-tsfm-bench} \\[0.25em]
+\textbf{Article Type:} & Original Research Article (Preprint / Benchmark Study) \\[0.25em]
+\textbf{Data Governance:} & 100\% public aggregated surveillance data; zero IRB required \\
+\end{tabular}
+\end{center}
+
+\vspace{2.2em}
+
+\noindent\rule{\textwidth}{0.6pt}
+
+\vspace{0.6em}
+\noindent\textbf{Keywords:} respiratory surveillance; influenza forecasting; time-series foundation models; TimesFM 3.0; Chronos-2; adaptive conformal inference; Armenia; public health.
+
+\vspace{0.6em}
+\noindent\textbf{Running Title:} Native-Covariate TSFMs for Respiratory Surveillance Forecasting
+
+\vspace{0.6em}
+\noindent\textbf{Date:} December 2026
+
+\vspace{0.6em}
+\noindent\rule{\textwidth}{0.6pt}
+
+\vfill
+\begin{center}
+{\small\textit{Manuscript prepared for medRxiv preprint submission.}}
+\end{center}
+\end{titlepage}
+
+% ============================================================================
+% ABSTRACT
+% ============================================================================
+\linenumbers
+\setcounter{page}{2}
+
+\section*{Abstract}
+
+\noindent\textbf{Background:} Forecasting respiratory surveillance informs hospital preparedness, but baseline models often fail at epidemic turning points and in data-scarce national sentinel systems. We evaluated native-covariate time-series foundation models (TSFMs; TimesFM 3.0 and Chronos-2) and univariate TimesFM 2.5 against classical, machine-learning, and operational ensemble baselines. Comparisons covered both US and Armenia/WHO Europe surveillance systems.
+
+\medskip
+\noindent\textbf{Methods:} We analyzed two strictly separated MMWR-epiweek datasets paired with population-weighted ERA5 weather and CAMS air quality covariates across 172 cities. Tier 1 included US influenza hospital admissions, ED visit percentages, and CDC FluSight Ensemble forecasts across 50 states + DC (2022--2026). Tier 2 included WHO FluID SARI/ILI and FluNet positivity for Armenia (\texttt{ARM}) and six European comparators (2021--2026). Rolling-origin evaluation with automated leakage checks separated retrospective (2023--2026) and post-release prospective (Oct--Dec 2026) splits across horizons $h$=1--4 and $h$=5--8.
+
+\medskip
+\noindent\textbf{Results:} On US retrospective $h$=1--4 (85 FluSight-matched origins, $n=17{,}334$), TimesFM 3.0 (+Env+ED) achieved WIS 70.23 vs.\ 77.34 for the CDC FluSight Ensemble ($-$9.2\%, Wilcoxon $q=0.025$). It beat FluSight during onset ($-$29.4\%, DM $q=0.038$) and peak $\pm$2 weeks ($-$16.3\%, DM $q=0.045$). FluSight won during post-peak decline (66.02 vs.\ 78.31, $q=0.008$). In the early prospective holdout, FluSight led (44.73), ahead of univariate TimesFM 3.0 (51.46) and Chronos-2 (52.35). Zero-shot TSFMs outperformed LightGBM across all history windows (26w--full), and per-region adaptive conformal inference (ACI) repaired LightGBM 80\% coverage (53.1\% $\rightarrow$ 80.7\%). In Armenia, LightGBM (22.93), Chronos-2 (23.15), and TimesFM 3.0 (23.33) were closely matched on SARI, while Chronos-2 led on ILI (5.69) and positivity (0.0425).
+
+\medskip
+\noindent\textbf{Conclusions:} Covariate-conditioned TSFMs complement epidemiological ensembles at turning points. Pairing Apache-2.0 Chronos-2 (499~MB VRAM) with LightGBM and ACI provides an immediately deployable forecasting stack for Armenia's NCDC.
+
+\clearpage
+
+% ============================================================================
+% 1. INTRODUCTION
+% ============================================================================
+\section{Introduction}
+
+Short- and medium-term forecasts of respiratory hospitalizations and sentinel surveillance counts help health systems plan inpatient beds, intensive care capacity, diagnostic reagent demand, and risk communication \cite{mathis2024,bracher2021}. In the United States, multi-team hubs such as the CDC FluSight Forecast Hub combine statistical, mechanistic, and machine-learning models. These ensembles consistently improve probabilistic calibration over individual forecasters \cite{mathis2024,reich2019}. Two recurring failure modes still limit routine public-health utility. First, models often miss epidemic turning points, including onset acceleration and the peak $\pm$2-week window, when trend extrapolation breaks down. Second, accuracy degrades in smaller or resource-constrained surveillance systems that lack multi-decade, high-resolution training histories or multi-team modeling hubs. This challenge is common in national sentinel networks across the South Caucasus and Eastern Europe.
+
+Pre-trained time-series foundation models (TSFMs) shift forecasting from series-specific parameter estimation toward zero-shot probabilistic inference \cite{das2024,ansari2024}. Earlier models such as TimesFM 2.5 (200M parameters) used a univariate transformer core without native covariate attention. They therefore could not condition directly on known-future holiday calendars or past-observed epidemiological and environmental drivers. In 2025--2026, native-covariate TSFMs introduced unified interfaces for past-only dynamic covariates and known-future exogenous regressors. Examples include Google's TimesFM 3.0 (330M parameters; released August 31, 2026 under the Non-Commercial License v1.0) \cite{jain2026} and Amazon's Chronos-2 (120M parameters; Apache-2.0) \cite{ansari2025}. Contamination-controlled epidemiological evidence on these models remains sparse. It is still unclear whether exogenous environmental and leading health-system signals improve zero-shot probabilistic accuracy across heterogeneous model families. Post-release behavior and the practical impact of compute and licensing terms on national public-health agencies are also poorly characterized.
+
+To address these gaps without conflating incompatible surveillance definitions, we designed \texttt{respi-tsfm-bench}, a reproducible dual-tier benchmark with leakage-controlled evaluation splits. The benchmark addresses three research questions. In RQ1 (overall performance and turning points), we test whether zero-shot multivariate TSFMs outperform classical baselines, pooled tabular quantile regression, and the CDC FluSight Ensemble across 1--4 week (primary) and 5--8 week (secondary) horizons. We focus in particular on onset acceleration and peak $\pm$2 weeks. In RQ2 (covariate value), we evaluate whether adding population-weighted environmental covariates (temperature, humidity, PM$_{2.5}$, NO$_2$, O$_3$, holidays) and leading US emergency department (ED) visit percentages improves probabilistic accuracy. In RQ3 (low-data transfer and practical deployment), we determine the training-history crossover (26w, 52w, 104w, full) between zero-shot TSFMs and pooled LightGBM. We also evaluate transfer to Armenia's WHO sentinel surveillance data (SARI, ILI, FluNet positivity). Finally, we assess the licensing, VRAM, and calibration considerations that govern routine deployment at Armenia's National Center for Disease Control and Prevention (NCDC).
+
+% ============================================================================
+% 2. METHODS
+% ============================================================================
+\section{Methods}
+
+\subsection{Data Sources, Spatial Aggregation, and Integrity Audit}
+
+All analyses used 100\% public, aggregated surveillance records aligned to Sunday--Saturday MMWR epidemiological weeks (\texttt{epiweeks}). Missing observations were tracked with explicit binary missingness masks and were not imputed. All software components, dataset panels, and pipeline scripts are cataloged in Supplementary Table~\ref{tab:supp_pipeline}.
+
+Tier 1 (United States) comprised weekly NHSN laboratory-confirmed influenza hospital admissions across 50 states, DC, and the US national aggregate (52 regions; 2022-02-05 through 2026-12-12; 254 weeks; 13,208 rows; 0.27\% missing admissions). CDC NSSP weekly respiratory ED visit percentages by state served as the leading health-system covariate, with 0\% missingness in 2023--2025. Official CDC FluSight Ensemble quantile forecasts (\texttt{cdcepi/FluSight-forecast-hub}) served as the reference benchmark. These comprised 96 weekly files (2023-10-14 through 2026-12-19) containing 498,732 rows across 23 quantiles and horizons $-1\ldots 3$, which we remapped to benchmark 1-based horizons $h=1\ldots 4$. State population quartiles were derived from US population metadata: Q1 small/rural (13 states, 0.59--1.77M), Q2 (13 states, 2.00--4.59M), Q3 (12 states, 4.60--7.58M), Q4 large/urban (13 states, 7.7M+), and NAT (US). During ingestion, automated requests to US Census urban/rural API endpoints (\texttt{api.census.gov}, \texttt{www2.census.gov}) returned HTTP 403 WAF blocks. We therefore retained \texttt{urban\_pct} as \texttt{NaN} and stored FiveThirtyEight's state urbanization index separately in \texttt{urban\_index}.
+
+Tier 2 (Armenia and WHO Europe) comprised weekly WHO FluID (\texttt{VIW\_FID\_EPI}) sentinel severe acute respiratory infection (SARI) and influenza-like illness (ILI) counts, along with WHO FluNet (\texttt{VIW\_FNT}) respiratory specimens tested and influenza positivity rate (\texttt{positivity\_rate}, 0--1). This panel covered Armenia (\texttt{ARM}) and six WHO Europe comparator countries (\texttt{GEO}, \texttt{BGR}, \texttt{ROU}, \texttt{EST}, \texttt{POL}, \texttt{LTU}; 7 countries; 2021-01-09 through 2026-12-19; 311 weeks; 2,177 rows). Tier 1 and Tier 2 targets were never pooled in any aggregate metric or statistical test. Within Tier 2, SARI, ILI, and \texttt{positivity\_rate} were also never pooled.
+
+Environmental covariates included daily meteorological variables (mean and minimum temperature, relative humidity via Open-Meteo Historical Weather / ERA5) and daily air-quality pollutants (PM$_{2.5}$, NO$_2$, O$_3$ via Open-Meteo Air Quality / Copernicus CAMS). Data spanned 172 cities: the top 3 metro areas per US state + DC; Yerevan, Gyumri, and Vanadzor for Armenia; and the top 1--3 cities per WHO Europe comparator. Weather and air quality records had 0\% missingness across 2023--2026. Daily values were aggregated to population-weighted weekly means, weekly maxima (\texttt{pm25\_max}), and extreme PM$_{2.5}$ day counts (\texttt{pm25\_extreme\_days}). The only known-future covariates were sinusoidal epiweek encodings and region-specific holiday flags covering 365 MMWR epiweeks (2021--2027) $\times$ 8 region groups, including US federal holidays and Armenian Jan 1--7 New Year/Christmas and Mar 8 Women's Day.
+
+\subsection{Zero-Leakage Rolling-Origin Protocol and Contamination Control}
+
+We used an expanding-window weekly rolling-origin evaluation separating retrospective seasons (2023--2026) from the post-release prospective holdout (October--December 2026). The prospective split was anchored after TimesFM 3.0's public release date (2026-08-31). Tier 1 US comprised 101 retrospective origins, including 85 matching CDC FluSight Ensemble submission dates ($n=17{,}334$ state-week-horizon observations; $n=20{,}576$ across all 101 origins for $h$=1--4; $n=20{,}556$ for $h$=5--8). The US prospective split included 11 weekly origins (2026-10-03 to 2026-12-12), of which 10 had realized target outcomes ($n=1{,}734$ for $h$=1--4; $n=918$ across 6 origins for $h$=5--8). Tier 2 WHO comprised 101 retrospective and 12 prospective origins, with \texttt{ARM} prospective $h$=1--4 comprising $n=30$ observations across 9 scored origins with observed outcomes.
+
+At every \texttt{origin\_date}, targets and all dynamic covariates (weather, air quality, ED visits) were restricted to $\texttt{week\_end} \le \texttt{origin\_date}$. Automated leakage unit tests (Supplementary Table~\ref{tab:supp_pipeline}) corrupted every row with $\texttt{week\_end} > \texttt{origin\_date}$ to 999999 and verified bit-identical model inputs, past-only covariate tensors, and features at \texttt{origin\_date}. Every model saved forecasts in a uniform 16-column Parquet schema (\texttt{[model, tier, covariate\_set, region, origin\_date, horizon, q0.1..q0.9, y\_true]}). Non-negativity ($\ge 0$) and monotonic deciles (via \texttt{np.maximum.accumulate}) were enforced across all forecasts. All 62 forecast output files passed automated schema checks confirming complete origin coverage, non-negative values, and monotonic quantiles.
+
+\subsection{Forecasting Models, Covariate Tiers, and Ablations}
+
+Three nested covariate tiers were evaluated where supported by model architecture: \texttt{univariate} (target history only), \texttt{env\_holiday} (past-only ERA5/CAMS environmental series plus known-future calendar and holiday flags), and \texttt{env\_holiday\_ed} (US Tier 1 only, adding past-only NSSP ED visit \%).
+
+Classical and reference baselines ran on CPU. These included \texttt{seasonal\_\allowbreak naive\_\allowbreak 52w} (52-week lag), \texttt{flat\_\allowbreak persistence} (last observed value carried forward), \texttt{autoets} (\texttt{statsforecast}), and \texttt{harmonic\_\allowbreak arimax} (\texttt{AutoARIMA} with \texttt{season\_length=1}, \texttt{stepwise=True}, \texttt{approximation=True}, and Fourier harmonics across all 3 covariate tiers). The official \texttt{flusight\_\allowbreak ensemble} served as the reference baseline for US $h$=1--4.
+
+The tabular machine-learning baseline (CPU) was \texttt{lgbm\_quantile}, a pooled multi-horizon global LightGBM quantile regression model \cite{ke2017} (MIT license; \texttt{horizon} feature, \texttt{max\_depth=5}, \texttt{n\_estimators=200}, \texttt{max\_bin=63}, $\log(1+x)$ rate transform for count targets). Features consisted of lagged targets (1, 2, 3, 4, 8, 52w), rolling statistics, lagged dynamic covariates (1, 2w), known-future calendar and holiday features, and log population. A data-scarcity ablation restricted LightGBM training history to 26w, 52w, and 104w against full history.
+
+Three zero-shot time-series foundation models ran on a Kaggle T4 GPU. TimesFM 2.5 (\texttt{timesfm\_2p5}; \texttt{google/timesfm-2.5-200m-pytorch}, 200M parameters, Apache-2.0 \cite{jain2026}) operated in univariate mode only, with deciles extracted from \texttt{quantile\_forecast[:, :H, 1:10]}. TimesFM 3.0 (\texttt{timesfm\_3p0}; \texttt{google/timesfm-3.0-pytorch}, 330M parameters, Non-Commercial License v1.0 \cite{jain2026}) ingested channels-first $(C, T)$ covariate tensors across all 3 tiers. Chronos-2 (\texttt{chronos\_2}; \texttt{amazon/chronos-2}, 120M parameters, Apache-2.0 \cite{ansari2025}) was evaluated across all 3 tiers and executed one origin per call to prevent cross-origin leakage. Runtime and peak GPU VRAM were recorded for all TSFM runs (Supplementary Table~\ref{tab:supp_pipeline}).
+
+\subsection{Evaluation Metrics, Epidemic Phases, and Adaptive Conformal Inference}
+
+Probabilistic accuracy was scored using the exact Decile Weighted Interval Score (Decile-WIS) over $q_{0.1}\ldots q_{0.9}$ \cite{bracher2021}. Additional metrics included scale-free MASE (scaled to each region's in-sample 52-week seasonal naive MAE \cite{hyndman2006}), 50\%/80\%/95\% empirical coverage, and mean interval width. Evaluation-only epidemic phases (Supplementary Table~\ref{tab:supp_pipeline}; never passed to models) stratified every $(\text{region}, \text{season})$ target week into \texttt{inter\_epidemic\_baseline}, \texttt{onset\_acceleration} (above an off-season MEM-inspired threshold $\text{median} + 1.645 \times 1.4826 \times \text{MAD}$ with $\ge$25\% 2-week growth), \texttt{peak\_window} (season peak $\pm$2 weeks), or \texttt{post\_peak\_decline}.
+
+To address under-coverage in sharp predictive distributions, Adaptive Conformal Inference (ACI) \cite{gibbs2021,romano2019} was implemented sequentially online in NumPy (Supplementary Table~\ref{tab:supp_pipeline}). Updates operated on variance-stabilized $\log(y + 1)$ conformalized quantile regression residuals under a horizon-aware $\texttt{target\_week\_end} \le \texttt{origin\_date}$ barrier. Per-region ACI (\texttt{aci\_group="region"}) served as the primary configuration. Pooled population-quartile ACI (\texttt{aci\_group="pop\_quartile"}) rescaled the learning rate by $\gamma / n_{\text{regions\_in\_group}}$ to suppress bang-bang oscillation across 13-state quartiles.
+
+\subsection{Real-Time Backfill Stress Test, Statistical Testing, and Clinical Error Analysis}
+
+To evaluate reporting-delay sensitivity using publicly accessible historical archives, we retrieved 108 official weekly historical \texttt{as\_of} NHSN snapshots directly from the public CDC FluSight Hubverse repository (Supplementary Table~\ref{tab:supp_pipeline}). These vintages covered 28 weekly origins across the 2025--2026 season ($n=5{,}712$ state-week-horizon observations per horizon group). Unrevised \texttt{as\_of=origin\_date} inputs were fed into \texttt{lgbm\_quantile} (CPU), \texttt{timesfm\_3p0}, and \texttt{chronos\_2} (Kaggle T4 GPU). Forecasts were scored against finalized ground truth and summarized as the Backfill Penalty ($\text{WIS}_{\text{RT}} - \text{WIS}_{\text{Final}}$).
+
+Paired origin-level WIS differences ($d_t = \overline{\text{WIS}}(A, t) - \overline{\text{WIS}}(B, t)$) were evaluated with two-sided Diebold--Mariano (DM) tests \cite{diebold1995}, two-sided Wilcoxon signed-rank tests, and circular block-bootstrap 95\% confidence intervals. The DM tests used Newey--West HAC variance (Bartlett kernel, lag $\max(0, h-1)$) with Harvey--Leybourne--Newbold (HLN) finite-sample adjustment \cite{harvey1997}. Multiple comparisons were controlled via step-up Benjamini--Hochberg FDR ($q < 0.05$) \cite{benjamini1995} within each $\text{tier} \times \text{scope} \times \text{split} \times \text{horizon}$ family. Finally, an automated clinical error analysis (Supplementary Table~\ref{tab:supp_pipeline}) extracted the 5 largest distinct misses per model in Tier 1 US and Tier 2 \texttt{ARM} (SARI, ILI, \texttt{positivity\_rate}) aligned to nearby holidays, viral subtype counts, PM$_{2.5}$ inversion anomalies, and cold snaps.
+
+% ============================================================================
+% 3. RESULTS
+% ============================================================================
+\section{Results}
+
+\subsection{Tier 1 US Overall Performance \& Covariate Value}
+
+Across retrospective US states (2023--2026, $h$=1--4, exact 85 FluSight-matched origins, $n=17{,}334$; Table~\ref{tab:tier1_us_leaderboard}, Figure~\ref{fig:us_leaderboard}A), TimesFM 3.0 (+Env/Holiday+ED) achieved the best overall probabilistic accuracy (WIS 70.23, MASE 0.912, Cov80 76.1\%), outperforming univariate TimesFM 3.0 (73.13, Wilcoxon $q=0.025$), TimesFM 3.0 +Env/Holiday (73.75, DM $q<0.05$, Wilcoxon $q<0.05$), legacy univariate TimesFM 2.5 (76.95), CDC FluSight Ensemble (77.34; $-$9.2\%, Wilcoxon $q=0.025$, DM $q=0.377$), Chronos-2 univariate (82.78, DM $q<0.05$), Harmonic ARIMAX (+Env, 85.67), LightGBM (+Env+ED, 94.54, Wilcoxon $q<0.05$), Flat Persistence (117.77), AutoETS (125.87), and Seasonal Naive 52w (177.15). On the separate US National aggregate ($n=404$ retrospective $h$=1--4), TimesFM 3.0 (+Env+ED) scored 2,614.1 vs.\ CDC FluSight Ensemble 3,278.8 ($n=340$, $-$20.3\%).
+
+On all 101 retrospective origins ($n=20{,}576$, $h$=1--4), TimesFM 3.0 (+Env+ED, 64.07) significantly outperformed Chronos-2 univariate (75.43, $-$15.1\%, DM $q=0.006$), Chronos-2 +Env+ED (80.23, $-$20.1\%, DM $q=0.046$), Harmonic ARIMAX univariate (78.58, $-$18.5\%, DM $q=0.034$), and LightGBM +Env+ED (87.78, $-$27.0\%, Wilcoxon $q<0.0001$). \textbf{Covariate value diverged sharply by architecture:} adding leading ED visits significantly improved TimesFM 3.0 beyond environmental covariates alone (64.07 vs.\ 67.48; $-$5.1\%, DM $q=0.011$, Wilcoxon $q<0.0001$) and modestly improved LightGBM (87.78 vs.\ 89.97; $-$2.4\%, Wilcoxon $q=0.010$), whereas passing raw exogenous covariates \textit{degraded} Chronos-2 (75.43 univariate $\rightarrow$ 80.23 +Env+ED / 82.14 +Env). At secondary horizons $h$=5--8 ($n=20{,}556$, Figure~\ref{fig:us_leaderboard}B), TimesFM 3.0 (+Env+ED, 112.36) again led, followed closely by TimesFM 3.0 +Env (115.95), TimesFM 3.0 univariate (117.06), and LightGBM +Env+ED (118.04), while AutoETS deteriorated sharply (301.50).
+
+In the strictly post-release Prospective holdout (Oct--Dec 2026, 11 weekly origins, 10 with realized outcomes, $n=1{,}734$, Figure~\ref{fig:us_leaderboard}C), rankings shifted notably during low-to-rising early-season activity: CDC FluSight Ensemble ranked \#1 (44.73, Cov80 92.4\%), significantly ahead of TimesFM 3.0 univariate (\#2, 51.46; DM $q=0.030$, Wilcoxon $q=0.013$) and TimesFM 3.0 +Env+ED (\#5, 55.67; DM $q=0.030$, Wilcoxon $q=0.013$). Chronos-2 univariate ranked \#3 (52.35), TimesFM 2.5 \#4 (53.90), and LightGBM +Env+ED \#6 (56.46). Covariates slightly hurt both TSFMs in these 10 early-season scored origins (TimesFM 3.0 51.46 $\rightarrow$ 55.67, Wilcoxon $q=0.033$; Chronos-2 52.35 $\rightarrow$ 58.98, Wilcoxon $q=0.033$), whereas ED visits significantly helped LightGBM (66.99 $\rightarrow$ 56.46, DM $q=0.030$, Wilcoxon $q=0.013$).
+
+\begin{table}[htbp]
+\centering
+\caption{Tier 1 US influenza hospital admissions leaderboard (50 states + DC, full history), strictly separating Retrospective (2023--2026) and post-release Prospective (Oct--Dec 2026) splits.}
+\label{tab:tier1_us_leaderboard}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccc}
+\toprule
+Model & Covariate Tier & Retro $h$=1--4 All-101 & Retro $h$=1--4 FS-85 & Retro $h$=5--8 All-101 & Prosp.\ $h$=1--4 (Oct--Dec 2026) \\
+ & & WIS (MASE, Cov80) & WIS (MASE, Cov80) & WIS (Cov80) & WIS (MASE, Cov80) \\
+\midrule
+TimesFM 3.0 & +Env/Holiday+ED & 64.07 (0.830, 77.2\%) & 70.23 (0.912, 76.1\%) & 112.36 (75.9\%) & 55.67 (0.699, 86.9\%) \\
+TimesFM 3.0 & Univariate & 68.37$\dagger$ (0.864, 73.8\%) & 73.13 (0.936, 72.9\%) & 117.06$\dagger$ (71.1\%) & 51.46$\dagger$ (0.696, 84.0\%) \\
+TimesFM 3.0 & +Env/Holiday & 67.48*$\dagger$ (0.877, 74.6\%) & 73.75 (0.963, 72.8\%) & 115.95$\dagger$ (73.5\%) & 56.98 (0.710, 87.1\%) \\
+TimesFM 2.5 & Univariate & 71.40 (0.890, 77.6\%) & 76.95 (0.968, 76.0\%) & 125.47 (68.2\%) & 53.90 (0.683, 88.2\%) \\
+CDC FluSight Ens. & CDC Reference Ensemble & -- & 77.34$\dagger$ (0.958, 75.2\%) & -- & 44.73*$\dagger$ (0.578, 92.4\%) \\
+Chronos-2 & Univariate & 75.43*$\dagger$ (0.952, 73.0\%) & 82.78 (1.046, 73.5\%) & 129.98$\dagger$ (66.3\%) & 52.35 (0.706, 87.6\%) \\
+Harm.\ ARIMAX & +Env/Holiday & 78.68 (1.002, 74.8\%) & 85.67 (1.094, 75.9\%) & 130.18 (62.2\%) & 65.75 (0.823, 94.9\%) \\
+Harm.\ ARIMAX & Univariate & 78.58*$\dagger$ (1.005, 74.4\%) & 85.81 (1.101, 75.5\%) & 130.02$\dagger$ (62.6\%) & 62.18 (0.807, 94.5\%) \\
+Harm.\ ARIMAX & +Env/Holiday+ED & 78.63*$\dagger$ (0.965, 72.1\%) & 86.40 (1.062, 73.4\%) & 140.59$\dagger$ (54.7\%) & 63.59 (0.785, 85.8\%) \\
+Chronos-2 & +Env/Holiday+ED & 80.23*$\dagger$ (1.016, 72.5\%) & 89.21 (1.130, 73.2\%) & 136.32$\dagger$ (68.0\%) & 58.98 (0.770, 88.6\%) \\
+Chronos-2 & +Env/Holiday & 82.14 (1.041, 71.9\%) & 91.40 (1.159, 72.3\%) & 138.99 (67.9\%) & 61.12 (0.803, 88.4\%) \\
+LightGBM & +Env/Holiday+ED & 87.78$\dagger$ (0.955, 53.1\%) & 94.54 (1.037, 50.7\%) & 118.04 (44.5\%) & 56.46 (0.694, 78.4\%) \\
+LightGBM & Univariate & 89.97 (0.980, 52.3\%) & 96.49 (1.059, 50.2\%) & 120.71 (44.5\%) & 66.99 (0.779, 71.4\%) \\
+LightGBM & +Env/Holiday & 91.78 (1.006, 52.3\%) & 98.63 (1.090, 50.0\%) & 121.03 (45.1\%) & 68.09 (0.791, 72.1\%) \\
+Flat Persistence & Univariate & 105.22 (1.130, 57.6\%) & 117.77 (1.265, 51.8\%) & 203.28 (55.1\%) & 87.21 (0.956, 52.8\%) \\
+AutoETS & Univariate & 111.19 (1.386, 77.1\%) & 125.87 (1.574, 78.8\%) & 301.50 (65.0\%) & 60.54 (0.761, 95.7\%) \\
+Seasonal Naive 52w & Univariate & 159.54 (1.677, 59.0\%) & 177.15 (1.870, 53.3\%) & 157.62 (59.0\%) & 169.87 (1.747, 48.4\%) \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{3pt}
+\begin{minipage}{\textwidth}\footnotesize
+\textit{Notes:} Lower WIS and MASE are better; nominal Cov80 is 80.0\%. FS-85 denotes the exact 85 retrospective weekly origins matched to CDC FluSight Ensemble ($n=17{,}334$ state-week-horizon observations); All-101 has $n=20{,}576$ ($h$=1--4) and $n=20{,}556$ ($h$=5--8); Prospective has 11 weekly origins of which 10 had realized outcomes ($n=1{,}734$). Significance markers compare against TimesFM~3.0 (+Env+ED) with step-up BH-FDR within each split $\times$ horizon family: $^*$HAC DM $q<0.05$; $^{\dagger}$Wilcoxon $q<0.05$. Retrospective $h$=1--4 markers are placed on All-101 for the 7 tested non-FluSight models and on FS-85 for CDC FluSight Ens.\ (Fig~\ref{fig:us_leaderboard}A displays the same retrospective $h$=1--4 family markers alongside FS-85 bars). Separate US National aggregate (retrospective $h$=1--4): TimesFM~3.0 (+Env+ED) WIS = 2,614.1 ($n=404$) vs.\ CDC FluSight Ensemble WIS = 3,278.8 ($n=340$, $-$20.3\%).
+\end{minipage}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig1_us_leaderboard.pdf}
+\caption{\textbf{Tier 1 US influenza hospital admissions leaderboard (50 states + DC, full history).} Horizontal bars compare mean Decile-WIS across (A) Retrospective $h$=1--4 (FS-85 matched origins, $n=17{,}334$), (B) Retrospective $h$=5--8 (all 101 origins, $n=20{,}556$), and (C) post-release Prospective $h$=1--4 (Oct--Dec 2026, $n=1{,}734$). Colors indicate covariate tier; dashed vertical lines mark the CDC FluSight Ensemble reference. Significance vs.\ TimesFM 3.0 (+Env+ED), BH-FDR adjusted within each split $\times$ horizon family: $^*$HAC DM $q<0.05$; $^{\dagger}$Wilcoxon $q<0.05$.}
+\label{fig:us_leaderboard}
+\end{figure}
+
+\subsection{Turning-Point Complementarity \& Population-Size Equity}
+
+Stratifying the exact 85 FluSight-matched retrospective origins ($h$=1--4) by objective epidemic phase (Figure~\ref{fig:turning_points}A) revealed clear turning-point complementarity:
+
+\begin{itemize}
+  \item \textbf{Inter-epidemic Baseline ($n=8{,}289$):} TimesFM 3.0 (+Env+ED, 19.9), TimesFM 3.0 univariate (20.0), CDC FluSight (20.7), and TimesFM 2.5 (20.8) were effectively tied (FluSight vs.\ TimesFM 3.0 +Env+ED: DM $q=0.724$).
+  \item \textbf{Onset Acceleration ($n=1{,}549$):} TimesFM 3.0 (+Env+ED) scored 109.76 vs.\ CDC FluSight 155.42 ($-$29.4\%, DM $q=0.038$, Wilcoxon $q=0.0004$), and beat Chronos-2 univariate ($-$20.9\%, DM $q=0.030$) and Harmonic ARIMAX ($-$27.5\%, DM $q=0.038$).
+  \item \textbf{Peak Window $\pm$2 Weeks ($n=2{,}914$):} TimesFM 3.0 (+Env+ED) achieved 179.73 vs.\ CDC FluSight 214.71 ($-$16.3\%, DM $q=0.045$), and on all-101 origins (189.67) beat LightGBM (295.34, $-$35.8\%, DM $q=0.0495$) and Chronos-2 univariate (222.16, $-$14.6\%, DM $q=0.0004$).
+  \item \textbf{Post-Peak Decline ($n=4{,}582$):} Rankings inverted: univariate TimesFM 3.0 (64.3) and CDC FluSight Ensemble (66.02) outperformed TimesFM 3.0 (+Env+ED, 78.31; FluSight vs.\ TimesFM 3.0 +Env+ED Wilcoxon $q=0.008$, DM $q=0.432$).
+\end{itemize}
+
+Across population quartiles (Q1 small/rural $\rightarrow$ Q4 large/urban; Figure~\ref{fig:turning_points}B, scale-free MASE), TimesFM 3.0 (+Env+ED) achieved the lowest MASE in every quartile (Q1: 0.89, Q2: 0.82, Q3: 0.84, Q4: 0.77), outperforming CDC FluSight Ensemble (0.99, 0.97, 0.97, 0.91), Chronos-2 univariate (0.97, 0.93, 1.00, 0.91), and LightGBM (0.93, 0.95, 0.99, 0.95). Relative gains were slightly larger in high-volume Q4 states, whereas classical Harmonic ARIMAX degraded in small Q1 states (MASE 1.11 vs.\ 0.93 in Q4).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig2_turning_points_and_equity.pdf}
+\caption{\textbf{Epidemic phase turning-point complementarity and population-size equity (Tier 1 US, 2023--2026, $h$=1--4).} (A) Mean Decile-WIS and ratio relative to CDC FluSight Ensemble across the four objective epidemic phases on the exact FS-85 matched subset. (B) Scale-free MASE (with mean WIS in parentheses) across state population quartiles from Q1 (small/rural, 0.6--1.8M) to Q4 (large/urban, 7.7--39.5M). Stars ($\star$) denote the best model in each column.}
+\label{fig:turning_points}
+\end{figure}
+
+\subsection{Adaptive Conformal Inference (ACI) Calibration \& Width Efficiency}
+
+Raw prediction intervals from LightGBM (+Env+ED) were severely under-dispersed on US retrospective $h$=1--4 forecasts (Cov80 53.1\%, Cov95 67.8\%, collapsing to 29.3\% / 39.1\% during \texttt{peak\_window}), whereas raw TimesFM 3.0 (+Env+ED, 77.2\% / 91.5\%) and Chronos-2 univariate (73.0\% / 88.9\%) were closer to nominal (Figure~\ref{fig:aci_calibration}A; full summary in Supplementary Table~\ref{tab:supp_aci}). Applying online per-region ACI restored overall 80\% coverage near nominal across all three models: LightGBM 53.1\% $\rightarrow$ 80.7\% (Cov95 67.8\% $\rightarrow$ 91.1\%; Peak $\pm$2w 29.3\% $\rightarrow$ 65.0\% / 39.1\% $\rightarrow$ 84.5\%), TimesFM 3.0 77.2\% $\rightarrow$ 79.0\% (tightest calibrated 80\% width: 312.2 vs.\ 447.8 LightGBM and 473.7 Chronos-2), and Chronos-2 73.0\% $\rightarrow$ 79.8\%. On WHO Tier 2 targets, per-region ACI brought every model into 79.7\%--80.7\% Cov80.
+
+Switching to learning-rate-rescaled \texttt{pop\_quartile} ACI ($\gamma / n_{\text{regions\_in\_group}}$) eliminated excessive per-state tail-width inflation in large Q4 states (Figure~\ref{fig:aci_calibration}B): mean Q4 95\% interval width dropped by $-$33.5\% for TimesFM 3.0 (2,293.1 $\rightarrow$ 1,523.9, while Cov95 actually \textit{improved} from 91.6\% $\rightarrow$ 93.5\%) and by $-$36.5\% for LightGBM (2,940.0 $\rightarrow$ 1,867.0, Cov95 90.1\% $\rightarrow$ 90.0\%).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig3_aci_calibration.pdf}
+\caption{\textbf{Adaptive Conformal Inference (ACI) calibration reliability and quartile width efficiency (Tier 1 US, retrospective $h$=1--4).} (A) Raw (open markers) vs.\ online per-region ACI (filled markers) 80\% prediction interval empirical coverage overall and across onset, peak $\pm$2 weeks, and post-peak decline; dashed line denotes nominal 80\%. (B) Mean 95\% interval width by population quartile comparing raw, per-region ACI, and learning-rate-rescaled quartile ACI.}
+\label{fig:aci_calibration}
+\end{figure}
+
+\subsection{Data-Scarcity Crossover \& Real-Time Backfill Sensitivity}
+
+In the US retrospective $h$=1--4 data-scarcity ablation (Figure~\ref{fig:scarcity_backfill}A), no crossover occurred even at full ($\sim$3--4 year) training history: zero-shot TimesFM 3.0 univariate (68.37), TimesFM 2.5 (71.40), and Chronos-2 univariate (75.43) outperformed LightGBM (+Env+ED) trained on 26w (107.27, Cov80 27.5\%, DM $q=0.001$), 52w (88.76, DM $q=0.009$), 104w (94.30, DM $q=0.007$), and full history (87.78, Cov80 53.1\%). The non-monotonic dip from 52w (88.76) to 104w (94.30) reflects multi-season amplitude shift between the 2022--2023 and 2024--2025 influenza waves affecting uncalibrated tabular tree splits.
+
+In the 2025--2026 real-time \texttt{as\_of} backfill stress test (28 Hubverse vintages, $n=5{,}712$; Figure~\ref{fig:scarcity_backfill}B and Supplementary Table~\ref{tab:supp_backfill}), 63.25\% of lag-0 state NHSN admission counts were subsequently revised by $>$5\%, with a median revision of $-$8.11\% (mean absolute difference 50.23 admissions; p95 151.0). All three models showed a modest \textit{negative} backfill penalty ($\text{WIS}_{\text{RT}} - \text{WIS}_{\text{Final}}$) in this single season: TimesFM 3.0 (+Env+ED) $-$3.01 ($-$3.62\%) on $h$=1--4 and $-$8.48 ($-$6.82\%) on $h$=5--8; Chronos-2 (+Env+ED) $-$3.06 ($-$3.62\%) and $-$6.83 ($-$6.17\%); LightGBM (+Env+ED) $-$0.86 ($-$1.39\%) and $-$2.30 ($-$3.29\%). These negative penalties arose because lag-0 under-reporting damped late-December/January post-peak overshoots in 2025--2026 and must \textit{not} be misinterpreted as real-time data being inherently superior (see Limitations). Verification directly against the saved retrospective Parquet forecast files confirmed exact alignment on identical states, horizons, and 28 origins: on 2025--2026 alone, LightGBM (+Env+ED) finalized WIS (61.52) beat TimesFM 3.0 (+Env+ED, 83.03) and Chronos-2 (+Env+ED, 84.62), reflecting season-level heterogeneity rather than a pipeline mismatch. Across the full 3-season aggregate (Figure~\ref{fig:scarcity_backfill}A), zero-shot TSFMs dominated because LightGBM incurred substantially higher error in 2023--2024 (77.07 vs.\ 40.22 for TimesFM 3.0 +Env+ED) and the severe 2024--2025 wave (148.16 vs.\ 90.26) when training history was shorter and before covariate TSFMs experienced December--January 2025--2026 post-peak holiday overshoots (Figure~\ref{fig:armenia_errors}B).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig4_scarcity_and_backfill.pdf}
+\caption{\textbf{Data-scarcity crossover and real-time surveillance backfill sensitivity (Tier 1 US).} (A) LightGBM mean Decile-WIS across training history windows (26w, 52w, 104w, full) vs.\ zero-shot TSFM horizontal reference lines (retrospective $h$=1--4, all 101 origins). (B) Percentage backfill penalty $(\text{WIS}_{\text{RT}} - \text{WIS}_{\text{Final}})/\text{WIS}_{\text{Final}}$ across 28 weekly 2025--2026 CDC FluSight Hubverse \texttt{as\_of} vintages ($n=5{,}712$ per horizon group).}
+\label{fig:scarcity_backfill}
+\end{figure}
+
+\subsection{Tier 2 Armenia (\texttt{ARM}) \& WHO Europe Transfer, Clinical Errors, and Deployment Matrix}
+
+Strictly separating the three WHO surveillance targets (Table~\ref{tab:tier2_transfer}, Figure~\ref{fig:armenia_errors}A), foundation models transferred strongly without any local retraining:
+
+\begin{itemize}
+  \item \textbf{SARI Hospitalizations (\texttt{ARM} $n=404$, All-WHO $n=1{,}848$--$1{,}882$):} Across all 7 WHO Europe countries, TimesFM 3.0 (+Env/Holiday, 25.65) significantly beat LightGBM (+Env, 28.19; DM $q=0.0006$) and Harmonic ARIMAX (+Env, 29.99; DM $q<0.0001$), and improved significantly over its univariate variant (27.03; $-$5.1\%, DM $q=0.002$). On Armenia alone, LightGBM (+Env, 22.93), Chronos-2 (+Env, 23.15), and TimesFM 3.0 (+Env, 23.33) were statistically indistinguishable (all DM $q>0.84$), and environmental/holiday covariates improved all three architectures relative to their univariate counterparts.
+
+  \item \textbf{ILI Cases (\texttt{ARM} $n=404$, All-WHO $n=2{,}464$--$2{,}524$):} On Armenia, Chronos-2 univariate (5.69) led TimesFM 3.0 univariate (5.82), TimesFM 2.5 (5.83), Flat Persistence (6.66), and LightGBM (+Env, 7.15). Across all 7 countries, TimesFM 2.5 (306.17) and TimesFM 3.0 univariate (315.12) led ahead of Chronos-2 (+Env, 330.29) and LightGBM (404.22).
+
+  \item \textbf{FluNet Positivity Rate (\texttt{ARM} $n=357$, All-WHO $n=2{,}370$):} On Armenia, Chronos-2 univariate (0.0425) narrowly beat TimesFM 2.5 (0.0427), TimesFM 3.0 univariate (0.0435), and LightGBM univariate (0.0438); across all 7 countries, LightGBM univariate (0.0660), TimesFM 3.0 univariate (0.0667), and TimesFM 2.5 (0.0667) were virtually tied.
+
+  \item \textbf{Armenia Prospective (Oct--Dec 2026, $n=30$, 9 origins):} Chronos-2 univariate ranked \#1 on both ILI (4.09) and FluNet positivity (0.0076), while Chronos-2 (+Env, 20.25) and TimesFM 3.0 (+Env, 20.27) led all non-naive models on SARI (Seasonal Naive 52w = 19.21; underpowered for formal testing).
+\end{itemize}
+
+\noindent\textbf{Clinical error dossier (Figure~\ref{fig:armenia_errors}B--C):} In Tier 1 US, the largest misses for both TimesFM 3.0 and Chronos-2 were post-peak holiday-distorted overshoots in New York and Pennsylvania during December 2025--January 2026 (e.g., NY, origin 2025-12-20, target 2026-01-17 MLK week: observed 1,233 vs.\ TimesFM 3.0 $q_{0.5} = 6{,}471$ [3,465--10,785], while ED\% plunged from 8.46\% to 1.92\%). Conversely, LightGBM's worst US misses were peak-window undershoots (PA, CA, TX, Jan--Feb 2025). In Armenia (\texttt{ARM}), the largest SARI misses across all three model families were sharp unanticipated winter surges: (1) 2025-03-01 (323 observed vs.\ TimesFM 3.0 108, Chronos-2 121, LightGBM 123) coinciding with a cold snap ($-$3.6~$^\circ$C, $z=-1.63$) ahead of Women's Day; and (2) 2025-12-13 (205 observed vs.\ 87--94) coinciding with a severe Yerevan PM$_{2.5}$ winter inversion (17.35~$\mu$g/m$^3$, $z=+2.01$) and abrupt Influenza A(H3) positivity surge (0\% $\rightarrow$ 26.2\%, 11 positive of 42 specimens), peaking at 285 on 2025-12-20.
+
+\medskip
+\noindent\textbf{Deployment \& Licensing Matrix (Table~\ref{tab:deployment_matrix}):} Across the full 112 US / 113 WHO SARI rolling-origin backtests on a single Kaggle T4 GPU, Chronos-2 (Apache-2.0) ran US +Env+ED in 194.1~s using 497.5~MB peak VRAM (WHO SARI +Env: 22.2~s / 499.0~MB), vs.\ TimesFM 3.0 (non-commercial research license) at 266.4~s / 1,564.5~MB (WHO SARI: 38.2~s / 1,327.2~MB) and TimesFM 2.5 (Apache-2.0, univariate core) at 50.0~s / 1,273.4~MB (WHO SARI: 38.9~s / 1,273.4~MB). Full CPU-only baseline backtests (including per-origin retraining) required 1,946.2~s (32.4~min) US / 401.6~s (6.7~min) WHO SARI for LightGBM (+Env+ED / +Env) and 2,414.8~s (40.2~min) US / 334.2~s (5.6~min) WHO SARI for Harmonic ARIMAX ($<$0.5~s per weekly origin for TSFM GPU inference and single-country CPU inference).
+
+\begin{table}[htbp]
+\centering
+\caption{Tier 2 Armenia (\texttt{ARM}) and WHO Europe comparator transfer results ($h$=1--4), strictly separated by surveillance target.}
+\label{tab:tier2_transfer}
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Target / Model & Covariate Tier & ARM Retro WIS (MASE, Cov80) & All-WHO Retro WIS (MASE, Cov80) & ARM Prosp.\ WIS \\
+\midrule
+\multicolumn{5}{l}{\textbf{SARI Hospitalizations (counts)}} \\
+TimesFM 3.0 & +Env/Holiday & 23.33 (0.636, 81.7\%) & \textbf{25.65} (0.568, 82.8\%) & 20.27 \\
+TimesFM 3.0 & Univariate & 24.20 (0.660, 77.2\%) & 27.03 (0.598, 80.8\%) & 20.64 \\
+Chronos-2 & +Env/Holiday & 23.15 (0.616, 76.7\%) & 26.94 (0.587, 77.8\%) & 20.25 \\
+Chronos-2 & Univariate & 24.08 (0.655, 77.0\%) & 27.25 (0.611, 77.9\%) & 20.57 \\
+TimesFM 2.5 & Univariate & 23.56 (0.637, 74.8\%) & 26.86 (0.594, 78.6\%) & 21.14 \\
+LightGBM & +Env/Holiday & \textbf{22.93} (0.620, 70.8\%) & 28.19 (0.649, 72.8\%) & 21.11 \\
+LightGBM & Univariate & 23.45 (0.640, 68.6\%) & 28.20 (0.645, 71.3\%) & 20.79 \\
+Harm.\ ARIMAX & +Env/Holiday & 24.13 (0.645, 74.3\%) & 29.99 (0.619, 85.3\%) & 22.50 \\
+Harm.\ ARIMAX & Univariate & 24.60 (0.659, 74.0\%) & 29.80 (0.613, 84.6\%) & 21.81 \\
+AutoETS & Univariate & 24.58 (0.656, 71.5\%) & 32.38 (0.644, 84.4\%) & 25.02 \\
+Flat Persistence & Univariate & 27.42 (0.722, 78.0\%) & 30.22 (0.667, 76.4\%) & 28.21 \\
+Seasonal Naive 52w & Univariate & 35.67 (0.930, 89.6\%) & 47.41 (0.992, 82.1\%) & 19.21 \\
+\midrule
+\multicolumn{5}{l}{\textbf{ILI Cases (counts)}} \\
+TimesFM 3.0 & +Env/Holiday & 5.89 (0.647, 82.4\%) & 318.29 (0.890, 79.4\%) & 4.49 \\
+TimesFM 3.0 & Univariate & 5.82 (0.639, 82.7\%) & 315.12 (0.860, 77.6\%) & 4.17 \\
+Chronos-2 & +Env/Holiday & 5.94 (0.639, 84.4\%) & 330.29 (0.901, 78.6\%) & 5.00 \\
+Chronos-2 & Univariate & \textbf{5.69} (0.616, 82.9\%) & 339.33 (0.910, 78.2\%) & 4.09 \\
+TimesFM 2.5 & Univariate & 5.83 (0.636, 78.7\%) & \textbf{306.17} (0.863, 79.4\%) & 4.12 \\
+LightGBM & +Env/Holiday & 7.15 (0.752, 78.2\%) & 420.56 (1.071, 66.1\%) & 4.98 \\
+LightGBM & Univariate & 7.95 (0.807, 82.9\%) & 404.22 (1.037, 67.3\%) & 4.17 \\
+Harm.\ ARIMAX & +Env/Holiday & 7.26 (0.650, 92.1\%) & 377.32 (0.970, 85.2\%) & 4.81 \\
+Harm.\ ARIMAX & Univariate & 6.85 (0.606, 92.1\%) & 398.59 (0.985, 84.9\%) & 4.79 \\
+AutoETS & Univariate & 7.56 (0.670, 91.3\%) & 500.47 (1.156, 85.5\%) & 5.37 \\
+Flat Persistence & Univariate & 6.66 (0.701, 80.9\%) & 422.17 (1.051, 67.4\%) & 5.45 \\
+Seasonal Naive 52w & Univariate & 9.88 (1.115, 85.4\%) & 561.65 (1.291, 75.9\%) & 4.49 \\
+\midrule
+\multicolumn{5}{l}{\textbf{FluNet Positivity Rate (0--1)}} \\
+TimesFM 3.0 & +Env/Holiday & 0.0449 (0.486, 72.8\%) & 0.0668 (0.779, 73.5\%) & 0.0082 \\
+TimesFM 3.0 & Univariate & 0.0435 (0.460, 74.8\%) & 0.0667 (0.779, 74.2\%) & 0.0085 \\
+Chronos-2 & +Env/Holiday & 0.0429 (0.488, 79.3\%) & 0.0687 (0.800, 72.7\%) & 0.0082 \\
+Chronos-2 & Univariate & \textbf{0.0425} (0.469, 78.7\%) & 0.0684 (0.808, 68.9\%) & 0.0076 \\
+TimesFM 2.5 & Univariate & 0.0427 (0.459, 74.2\%) & 0.0667 (0.771, 71.3\%) & 0.0096 \\
+LightGBM & +Env/Holiday & 0.0498 (0.620, 61.9\%) & 0.0705 (0.979, 62.1\%) & 0.0109 \\
+LightGBM & Univariate & 0.0438 (0.499, 72.0\%) & \textbf{0.0660} (0.810, 65.8\%) & 0.0143 \\
+Harm.\ ARIMAX & +Env/Holiday & 0.0444 (0.521, 83.8\%) & 0.0724 (0.855, 77.6\%) & 0.0178 \\
+Harm.\ ARIMAX & Univariate & 0.0461 (0.540, 83.5\%) & 0.0736 (0.891, 77.5\%) & 0.0197 \\
+AutoETS & Univariate & 0.0463 (0.520, 81.5\%) & 0.0777 (0.904, 79.5\%) & 0.0136 \\
+Flat Persistence & Univariate & 0.0479 (0.520, 85.7\%) & 0.0776 (0.886, 78.0\%) & 0.0104 \\
+Seasonal Naive 52w & Univariate & 0.0691 (0.774, 95.5\%) & 0.1014 (1.161, 84.2\%) & 0.0476 \\
+\bottomrule
+\end{tabular}%
+}
+\vspace{3pt}
+\begin{minipage}{\textwidth}\footnotesize
+\textit{Notes:} WHO Europe comparators: ARM, GEO, BGR, ROU, EST, POL, LTU. Retrospective $h$=1--4: SARI ($n=404$ ARM, $n=1{,}848$--$1{,}882$ all WHO), ILI ($n=404$ ARM, $n=2{,}464$--$2{,}524$ all WHO), FluNet Positivity ($n=357$ ARM, $n=2{,}370$ all WHO). ARM Prospective $h$=1--4 has $n=30$ (9 origins; underpowered for confirmatory significance). Bold denotes lowest retrospective WIS within each target and scope (ARM prospective $n=30$ is left unbolded due to small sample size).
+\end{minipage}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Operational deployment, full-backtest runtime, peak VRAM, and licensing matrix for Armenia's NCDC.}
+\label{tab:deployment_matrix}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.95cm} >{\raggedright\arraybackslash}p{2.25cm} >{\raggedright\arraybackslash}p{2.2cm} >{\raggedright\arraybackslash}p{2.95cm} >{\raggedright\arraybackslash}p{1.85cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Model} & \textbf{License} & \textbf{Covariate Support} & \textbf{Full-Backtest Runtime (112 US / 113 WHO)} & \textbf{Peak VRAM (US / SARI)} & \textbf{NCDC Recommendation} \\
+\midrule
+TimesFM 3.0 (330M) & Non-Commercial v1.0 (Google) & Univariate + Past \& Future Cov. & T4 GPU: 266.4s US / 38.2s WHO SARI & 1,564.5 / 1,327.2 MB & Research benchmark only (license restricts routine NCDC ops) \\
+\addlinespace[2pt]
+Chronos-2 (120M) & Apache-2.0 (Amazon) & Univariate + Past \& Future Cov. & T4 GPU: 194.1s US / 22.2s WHO SARI & 497.5 / 499.0 MB & Primary open-license TSFM for Armenia NCDC (+ACI) \\
+\addlinespace[2pt]
+TimesFM 2.5 (200M) & Apache-2.0 (Google) & Univariate core (evaluated univariate) & T4 GPU: 50.0s US / 38.9s WHO SARI & 1,273.4 / 1,273.4 MB & Open-license univariate fallback (strong WHO ILI/SARI) \\
+\addlinespace[2pt]
+Global LightGBM Quantile & MIT (Microsoft) & Univariate + Past \& Future Cov. & CPU: 1,946.2s (32.4 min) US / 401.6s (6.7 min) WHO SARI & N/A (CPU RAM) & Co-primary tabular model (\#1 ARM SARI 22.93) + per-region ACI \\
+\addlinespace[2pt]
+Harmonic ARIMAX & BSD-3 / Apache-2.0 (\texttt{statsforecast}) & Fourier + Past Cov. & CPU: 2,414.8s (40.2 min) US / 334.2s (5.6 min) WHO SARI & N/A (CPU RAM) & Transparent classical comparator for auditability \\
+\addlinespace[2pt]
+CDC FluSight Ensemble & Public Domain (US CDC Hub) & Multi-team reference hub & Published weekly (US only) & N/A & Reference benchmark only (not available for Armenia) \\
+\bottomrule
+\end{tabularx}
+\vspace{3pt}
+\begin{minipage}{\textwidth}\footnotesize
+\textit{Notes:} Runtimes are logged full-backtest totals from \texttt{tsfm\_runtime\_metrics.csv} and \texttt{baseline\_leaderboard.csv} spanning 112 US / 113 WHO SARI rolling origins (including per-origin retraining for CPU baselines). Per weekly WHO origin, TSFM GPU inference is $<$0.5\,s (0.20\,s Chronos-2, 0.34\,s TimesFM~3.0/2.5), and single-country weekly CPU inference is $<$0.5\,s ($\sim$3.0--3.6\,s per 7-country WHO refit).
+\end{minipage}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{fig5_armenia_transfer_and_errors.pdf}
+\caption{\textbf{Tier 2 Armenia (\texttt{ARM}) zero-shot transfer across strictly separated surveillance targets and clinical error analysis.} (A1--A3) Retrospective $h$=1--4 MASE (with mean WIS in parentheses) on Armenia SARI, ILI, and FluNet positivity rate. (B) Tier 1 US clinical error case: New York post-peak holiday overshoot issued 2025-12-20 ahead of MLK week. (C) Tier 2 Armenia SARI clinical error case: March 2025 cold-snap surge and December 2025 Yerevan PM$_{2.5}$ inversion + Influenza A(H3) surge.}
+\label{fig:armenia_errors}
+\end{figure}
+
+% ============================================================================
+% 4. DISCUSSION
+% ============================================================================
+\section{Discussion}
+
+Covariate-conditioned foundation models and epidemiological forecast hubs show complementary performance across epidemic phases. On retrospective US seasons, TimesFM 3.0 with environmental and leading ED visit signals lowered onset-acceleration WIS by 29.4\% and peak-window WIS by 16.3\% relative to the official CDC FluSight Ensemble. The same model also achieved the strongest scale-free MASE across all four state population quartiles (Q1--Q4). During post-peak decline, however, mean-reverting mechanistic and expert-curated models dampen overshoot. In this phase, the CDC FluSight Ensemble lowered WIS by 15.7\% relative to TimesFM 3.0 (+Env+ED) (66.02 vs.\ 78.31; Wilcoxon $q=0.008$). Operational surveillance teams should therefore include covariate-conditioned TSFMs as ensemble members alongside existing models. Regime-aware weighting that increases TSFM contribution when ED growth crosses epidemic onset thresholds offers another practical integration path.
+
+Exogenous covariates did not improve every model family out of the box. Adding leading ED visits significantly improved TimesFM 3.0 ($-$5.1\%, DM $q=0.011$), while LightGBM benefited modestly. By contrast, raw covariates slightly degraded Chronos-2 on US hospitalizations and early-season prospective weeks. Prospective post-release evaluation (Oct--Dec 2026) also cautioned against over-interpreting retrospective rankings. In this early-season window, the CDC FluSight Ensemble (44.73) and univariate TSFMs (51.46--52.35) outperformed covariate-conditioned configurations. Small-sample early-season behavior differs from full-wave retrospective performance, so prospective monitoring will continue through February--March 2027 to evaluate the full winter peak and decline. Performance also varied across seasons. In the 2025--2026 backfill subset (Supplementary Table~\ref{tab:supp_backfill}), LightGBM with 3+ full seasons of history led on that moderate wave at 61.52 WIS, while covariate TSFMs overshot post-peak holidays. Across the 2023--2025 seasons, zero-shot TSFMs outperformed LightGBM. Combining zero-shot TSFMs with LightGBM and epidemiological ensembles therefore provides more consistent cross-season accuracy than relying on a single model family.
+
+For Armenia's NCDC and comparable national surveillance systems, open licensing and interval calibration matter as much as benchmark rank. TimesFM 3.0 carries a non-commercial research license. It fits academic benchmarking, but routine government operations would require separate licensing. In contrast, Apache-2.0 Chronos-2 uses 499~MB peak VRAM and runs WHO SARI inference in $<$25~s across the full 113-origin backtest on a single T4 GPU. Pairing Chronos-2 with MIT-licensed Global LightGBM Quantile (\#1 on Armenia SARI at 22.93 WIS, CPU-only) and online per-region ACI forms a zero-cost, permissively licensed production stack. This configuration reaches calibrated $\sim$80\% coverage across SARI, ILI, and FluNet positivity without multi-year local training archives or multi-team forecasting hubs. Clinical error analysis for Yerevan suggests one further operational addition. Pairing sentinel forecasts with real-time municipal PM$_{2.5}$ inversion alerts and FluNet A(H3)/A(H1) subtype positivity shifts could flag abrupt December--March SARI surges that univariate lags miss.
+
+\subsection*{Limitations, Ethics, and Public-Health Governance}
+
+Several methodological limitations apply to these findings. Our real-time \texttt{as\_of} stress test covered a single season (2025--2026, 28 Hubverse vintages). Because lag-0 NHSN admission counts showed a median $-$8.11\% downward revision, real-time under-reporting damped post-peak overshoots and produced slightly negative backfill penalties ($-$1.39\% to $-$6.82\%). During rising surges with systematic downward reporting lags, the same revision pattern can instead cause dangerous peak underestimation. Multi-season historical vintages, such as those available via CMU Delphi \texttt{epidatpy}, are needed to generalize backfill risk. Outside the 2025--2026 NHSN backfill experiment, retrospective models also used finalized admissions, NSSP ED\%, and ERA5/CAMS reanalysis products in place of operational weather and air-quality forecasts. This setup likely slightly overstates real-world covariate gains.
+
+Evaluation in Armenia is constrained by sample size and sentinel reporting dynamics. Armenia represents a single national surveillance series (\texttt{ARM}) with only $n=30$ prospective $h$=1--4 observations across 9 scored origins, so pairwise tests on \texttt{ARM} are underpowered. WHO FluID and FluNet counts also reflect sentinel hospital sampling and laboratory testing volumes (e.g., $N=18$--$42$ specimens/week during \texttt{ARM} surge transitions). These small weekly denominators introduce noise into positivity rates. Because automated US Census urban/rural API endpoints returned HTTP 403 WAF blocks, we used population quartiles alongside FiveThirtyEight's \texttt{urban\_index} for equity stratification and left \texttt{urban\_pct} missing. Public surveillance feeds also suppress or aggregate low weekly counts to protect patient privacy, which can distort variance in Q1 rural regions and inter-epidemic weeks.
+
+Operational forecasting carries governance risks beyond offline accuracy. Deploying forecasts can trigger feedback loops when predictions alter hospital surge preparations, testing behavior, or non-pharmaceutical interventions, weakening static historical relationships. All models should therefore operate as human-in-the-loop decision aids reviewed by public-health epidemiologists. Finally, newer foundation models released after our pre-specified benchmark protocol freeze, including Chronos-3 (released early December 2026), were excluded to preserve evaluation integrity and are deferred to future follow-up benchmarking.
+
+% ============================================================================
+% BACK-MATTER
+% ============================================================================
+\section*{Data and Code Availability}
+
+All datasets analyzed in this study are publicly available. US CDC NHSN influenza hospital admissions, CDC FluSight Ensemble forecasts, and weekly \texttt{as\_of} Hubverse snapshots are available at \url{https://github.com/cdcepi/FluSight-forecast-hub}, and CDC NSSP weekly respiratory ED visit percentages are available via \url{https://data.cdc.gov}. WHO FluID (\texttt{VIW\_FID\_EPI}) and WHO FluNet (\texttt{VIW\_FNT}) sentinel surveillance data are available at \url{https://xmart-api-public.who.int/FLUMART/}. Meteorological and air-quality series were obtained from the Open-Meteo Historical Weather (ERA5) and Air Quality (Copernicus CAMS) APIs. All code for data ingestion, evaluation, modeling, ACI calibration, statistical testing, and figure generation is archived in the \texttt{respi-tsfm-bench} repository at \url{https://github.com/Bombastik19/respi-tsfm-bench} under the Apache License 2.0 (Zenodo DOI: \href{https://doi.org/10.5281/zenodo.25499040}{10.5281/zenodo.25499040}), with individual pipeline files detailed in Supplementary Table~\ref{tab:supp_pipeline}.
+
+\section*{Ethics Statement}
+
+This study analyzed only publicly available, de-identified, population-level respiratory surveillance aggregates and gridded environmental reanalysis data. Because no individual-level patient records, human-subjects recruitment, or protected health information were accessed, institutional review board (IRB) approval and informed consent were not required.
+
+\section*{Funding and Competing Interests}
+
+This work was conducted as independent medical student research with no external grant funding. The author declares no financial or non-financial competing interests.
+
+\section*{Author Contributions}
+
+\textbf{Taron Khachatryan} (CRediT): Conceptualization, Methodology, Software, Data Curation, Formal Analysis, Validation, Visualization, Writing -- Original Draft, Writing -- Review \& Editing.
+
+\section*{Model Licensing Disclosure}
+
+The \texttt{respi-tsfm-bench} codebase is released under the Apache License 2.0. Pre-trained model weights and software dependencies carry distinct upstream licenses: \texttt{amazon/\allowbreak chronos-2}, \texttt{google/\allowbreak timesfm-\allowbreak 2.5-\allowbreak 200m-\allowbreak pytorch}, and \texttt{statsforecast} are licensed under Apache-2.0, and \texttt{LightGBM} is licensed under MIT. The \texttt{google/\allowbreak timesfm-\allowbreak 3.0-\allowbreak pytorch} weights were accessed and evaluated for non-commercial academic benchmarking under the Google TimesFM 3.0 Non-Commercial License v1.0. Operational public-health deployments should rely on permissively licensed components (Chronos-2, LightGBM, and TimesFM 2.5) unless separate licensing is obtained for TimesFM 3.0.
+
+\section*{Use of Generative AI}
+
+The author conceived the study design, curated and verified all public surveillance datasets, defined the evaluation protocol, and interpreted all clinical and epidemiological results. Generative AI tools were used to assist with software engineering, code refactoring, and English-language drafting and editing. The author reviewed and revised all manuscript text, verified every figure, table, numerical result, citation, and claim, and takes full responsibility for the final content.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\begin{thebibliography}{14}
+  \bibitem{mathis2024} Mathis SM, Webber AE, Le\'{o}n TM, Murray EL, Sun M, White LA, et al.\ Evaluation of FluSight influenza forecasting in the 2021--22 and 2022--23 seasons with a new target: laboratory-confirmed influenza hospitalizations. \textit{Nature Communications}. 2024;15(1):6289. doi:\href{https://doi.org/10.1038/s41467-024-50601-9}{10.1038/s41467-024-50601-9}.
+  \bibitem{bracher2021} Bracher J, Ray EL, Gneiting T, Reich NG. Evaluating epidemic forecasts in an interval format. \textit{PLOS Computational Biology}. 2021;17(2):e1008618.
+  \bibitem{reich2019} Reich NG, Brooks LC, Fox SJ, et al.\ A collaborative multiyear, multimodel assessment of seasonal influenza forecasting in the United States. \textit{Proceedings of the National Academy of Sciences (PNAS)}. 2019;116(8):3146--3154.
+  \bibitem{das2024} Das A, Kong W, Sen R, Zhou Y. A decoder-only foundation model for time-series forecasting. \textit{Proceedings of the 41st International Conference on Machine Learning (ICML)}. 2024; PMLR 235:10148--10167.
+  \bibitem{ansari2024} Ansari AF, Stella L, Turkmen C, et al.\ Chronos: Learning the language of time series. \textit{Transactions on Machine Learning Research (TMLR)}. Oct 2024. arXiv:2403.07815.
+  \bibitem{jain2026} Jain A, Sen R. TimesFM-3: A zero-shot foundation model for multivariate forecasting. \textit{Google Research Blog}. Aug 31, 2026. \url{https://research.google/blog/timesfm-3-a-zero-shot-foundation-model-for-multivariate-forecasting/}. Model weights: \texttt{google/\allowbreak timesfm-\allowbreak 3.0-\allowbreak pytorch} (330M parameters, Non-Commercial License v1.0, \url{https://huggingface.co/google/timesfm-3.0-pytorch}); TimesFM 2.5: \texttt{google/\allowbreak timesfm-\allowbreak 2.5-\allowbreak 200m-\allowbreak pytorch} (200M parameters, Apache-2.0, \url{https://huggingface.co/google/timesfm-2.5-200m-pytorch}).
+  \bibitem{ansari2025} Ansari AF, Shchur O, K\"{u}ken J, Auer A, Han B, Mercado P, et al.\ Chronos-2: From univariate to universal forecasting. arXiv:2510.15821 (Oct 17, 2025); extended manuscript: \textit{Chronos-2: A foundation model for multivariate time series forecasting}, arXiv:2610.41956 (Oct 30, 2026; 120M parameters, Apache-2.0, \url{https://huggingface.co/amazon/chronos-2}).
+  \bibitem{ke2017} Ke G, Meng Q, Finley T, et al.\ LightGBM: A highly efficient gradient boosting decision tree. \textit{Advances in Neural Information Processing Systems (NeurIPS)}. 2017;30.
+  \bibitem{hyndman2006} Hyndman RJ, Koehler AB. Another look at measures of forecast accuracy. \textit{International Journal of Forecasting}. 2006;22(4):679--688.
+  \bibitem{gibbs2021} Gibbs I, Cand\`{e}s E. Adaptive conformal inference under distribution shift. \textit{Advances in Neural Information Processing Systems (NeurIPS)}. 2021;34:1660--1672.
+  \bibitem{romano2019} Romano Y, Patterson E, Cand\`{e}s E. Conformalized quantile regression. \textit{Advances in Neural Information Processing Systems (NeurIPS)}. 2019;32.
+  \bibitem{diebold1995} Diebold FX, Mariano RS. Comparing predictive accuracy. \textit{Journal of Business \& Economic Statistics}. 1995;13(3):253--263.
+  \bibitem{harvey1997} Harvey D, Leybourne S, Newbold P. Testing the equality of prediction mean squared errors. \textit{International Journal of Forecasting}. 1997;13(2):281--291.
+  \bibitem{benjamini1995} Benjamini Y, Hochberg Y. Controlling the false discovery rate: a practical and powerful approach to multiple testing. \textit{Journal of the Royal Statistical Society: Series B}. 1995;57(1):289--300.
+\end{thebibliography}
+
+% ============================================================================
+% SUPPLEMENTARY TABLES
+% ============================================================================
+\clearpage
+\nolinenumbers
+\section*{Supplementary Tables}
+\setcounter{table}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+
+\begin{table}[htbp]
+\centering
+\caption{Adaptive Conformal Inference (ACI) calibration summary on Tier 1 US Retrospective forecasts (2023--2026).}
+\label{tab:supp_aci}
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Model (Cov.\ Tier) & Horizon / Group & Raw Cov80 & ACI Cov80 & Raw W80 & ACI W80 & Raw Cov95 & ACI Cov95 \\
+\midrule
+Chronos-2 (+Env/Holiday+ED) & $h$=1--4, Quartile (rescaled) & 72.5\% & 79.1\% & 259.7 & 470.8 & 88.3\% & 93.4\% \\
+Chronos-2 (+Env/Holiday+ED) & $h$=1--4, Per-region & 72.5\% & 80.3\% & 259.7 & 532.5 & 88.3\% & 92.3\% \\
+Chronos-2 (+Env/Holiday+ED) & $h$=5--8, Quartile (rescaled) & 68.0\% & 78.6\% & 365.8 & 1,020.0 & 84.3\% & 91.5\% \\
+Chronos-2 (+Env/Holiday+ED) & $h$=5--8, Per-region & 68.0\% & 78.9\% & 365.8 & 1,312.4 & 84.3\% & 88.5\% \\
+Chronos-2 (Univariate) & $h$=1--4, Quartile (rescaled) & 73.0\% & 79.1\% & 239.6 & 442.7 & 88.9\% & 93.4\% \\
+Chronos-2 (Univariate) & $h$=1--4, Per-region & 73.0\% & 79.8\% & 239.6 & 473.7 & 88.9\% & 92.9\% \\
+Chronos-2 (Univariate) & $h$=5--8, Quartile (rescaled) & 66.3\% & 77.7\% & 301.1 & 1,083.7 & 85.5\% & 90.4\% \\
+Chronos-2 (Univariate) & $h$=5--8, Per-region & 66.3\% & 79.1\% & 301.1 & 1,273.6 & 85.5\% & 91.8\% \\
+LightGBM (+Env/Holiday+ED) & $h$=1--4, Quartile (rescaled) & 53.1\% & 78.8\% & 126.9 & 374.3 & 67.8\% & 91.9\% \\
+LightGBM (+Env/Holiday+ED) & $h$=1--4, Per-region & 53.1\% & 80.7\% & 126.9 & 447.8 & 67.8\% & 91.1\% \\
+LightGBM (+Env/Holiday+ED) & $h$=5--8, Quartile (rescaled) & 44.5\% & 76.6\% & 142.1 & 1,168.6 & 59.6\% & 87.1\% \\
+LightGBM (+Env/Holiday+ED) & $h$=5--8, Per-region & 44.5\% & 76.7\% & 142.1 & 1,093.9 & 59.6\% & 85.7\% \\
+TimesFM 3.0 (+Env/Holiday+ED) & $h$=1--4, Quartile (rescaled) & 77.2\% & 79.2\% & 229.6 & 322.2 & 91.5\% & 93.7\% \\
+TimesFM 3.0 (+Env/Holiday+ED) & $h$=1--4, Per-region & 77.2\% & 79.0\% & 229.6 & 312.2 & 91.5\% & 92.0\% \\
+TimesFM 3.0 (+Env/Holiday+ED) & $h$=5--8, Quartile (rescaled) & 75.9\% & 78.9\% & 348.6 & 605.8 & 92.3\% & 92.4\% \\
+TimesFM 3.0 (+Env/Holiday+ED) & $h$=5--8, Per-region & 75.9\% & 79.4\% & 348.6 & 824.2 & 92.3\% & 90.4\% \\
+TimesFM 3.0 (Univariate) & $h$=1--4, Quartile (rescaled) & 73.8\% & 79.6\% & 181.4 & 332.1 & 88.7\% & 93.4\% \\
+TimesFM 3.0 (Univariate) & $h$=1--4, Per-region & 73.8\% & 79.7\% & 181.4 & 329.7 & 88.7\% & 91.8\% \\
+TimesFM 3.0 (Univariate) & $h$=5--8, Quartile (rescaled) & 71.1\% & 79.0\% & 244.2 & 576.3 & 87.5\% & 91.7\% \\
+TimesFM 3.0 (Univariate) & $h$=5--8, Per-region & 71.1\% & 78.8\% & 244.2 & 761.3 & 87.5\% & 89.6\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{2025--2026 real-time \texttt{as\_of} backfill stress test across 28 weekly US vintages ($n=5{,}712$ per horizon group).}
+\label{tab:supp_backfill}
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Model & Cov.\ Tier & Horizon & WIS Final & WIS RT & $\Delta$WIS & $\Delta$\% & Cov80 (F / RT) \\
+\midrule
+Chronos-2 & +Env/Holiday+ED & $h$=1--4 & 84.62 & 81.56 & $-$3.06 & $-$3.62\% & 79.3\% / 78.0\% \\
+LightGBM & +Env/Holiday+ED & $h$=1--4 & 61.52 & 60.67 & $-$0.86 & $-$1.39\% & 68.6\% / 66.1\% \\
+LightGBM & Univariate & $h$=1--4 & 63.23 & 62.99 & $-$0.24 & $-$0.38\% & 69.4\% / 67.8\% \\
+TimesFM 3.0 & +Env/Holiday+ED & $h$=1--4 & 83.03 & 80.03 & $-$3.01 & $-$3.62\% & 71.3\% / 72.0\% \\
+Chronos-2 & +Env/Holiday+ED & $h$=5--8 & 110.63 & 103.80 & $-$6.83 & $-$6.17\% & 77.4\% / 79.1\% \\
+LightGBM & +Env/Holiday+ED & $h$=5--8 & 69.95 & 67.65 & $-$2.30 & $-$3.29\% & 62.1\% / 61.3\% \\
+LightGBM & Univariate & $h$=5--8 & 75.09 & 72.31 & $-$2.78 & $-$3.70\% & 61.7\% / 62.3\% \\
+TimesFM 3.0 & +Env/Holiday+ED & $h$=5--8 & 124.36 & 115.88 & $-$8.48 & $-$6.82\% & 78.4\% / 79.1\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\clearpage
+\begin{table}[htbp]
+\centering
+\caption{Software and pipeline components in the \texttt{respi-tsfm-bench} repository.}
+\label{tab:supp_pipeline}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{5.5cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Repository / Upstream Path} & \textbf{Role in Benchmark Pipeline} \\
+\midrule
+\texttt{data/processed/\allowbreak us\_weekly\_panel.parquet} & Generated by \texttt{src/data/build\_panels.py} (gitignored): Tier 1 US weekly surveillance, NSSP ED visit, and environmental panel (52 regions, 254 weeks, 13,208 rows). \\
+\addlinespace[2pt]
+\texttt{data/processed/\allowbreak who\_europe\_armenia\_panel.parquet} & Generated by \texttt{src/data/build\_panels.py} (gitignored): Tier 2 Armenia and WHO Europe weekly FluID SARI/ILI, FluNet positivity, and environmental panel (7 countries, 311 weeks, 2,177 rows). \\
+\addlinespace[2pt]
+\texttt{configs/cities.csv} & City coordinates and population weights for the 172 cities used in ERA5 weather and CAMS air-quality aggregation. \\
+\addlinespace[2pt]
+\texttt{configs/holidays.csv} & Known-future region-specific holiday flags covering 365 MMWR epiweeks (2021--2027) $\times$ 8 region groups (US federal and Armenian holidays). \\
+\addlinespace[2pt]
+\texttt{tests/test\_no\_leakage.py} & Automated leakage unit tests overwriting rows with $\texttt{week\_end} > \texttt{origin\_date}$ to 999999 to verify bit-identical inputs and features. \\
+\addlinespace[2pt]
+\texttt{tests/test\_tsfm\_inputs.py} & Automated input-integrity unit tests verifying past-only covariate tensors and feature alignment for foundation models. \\
+\addlinespace[2pt]
+\texttt{src/eval/phases.py} & Evaluation-only epidemic phase classifier (\texttt{inter\_epidemic\_baseline}, \texttt{onset\_acceleration}, \texttt{peak\_window}, \texttt{post\_peak\_decline}). \\
+\addlinespace[2pt]
+\texttt{src/models/aci.py} & Sequential online NumPy implementation of Adaptive Conformal Inference (per-region and pooled population-quartile variants). \\
+\addlinespace[2pt]
+\texttt{src/analysis/backfill\_test.py} & Real-time reporting-delay stress test retrieving 108 weekly \texttt{as\_of} NHSN snapshots and computing the Backfill Penalty across 28 origins. \\
+\addlinespace[2pt]
+\texttt{cdcepi/FluSight-forecast-hub: target-data/time-series.parquet} & Upstream CDC FluSight Hubverse path containing official historical weekly \texttt{as\_of} NHSN admission snapshots (not a local repo file). \\
+\addlinespace[2pt]
+\texttt{src/analysis/error\_analysis.py} & Automated extraction of the 5 largest distinct forecast misses per model aligned to holidays, viral subtypes, PM$_{2.5}$ inversions, and cold snaps. \\
+\addlinespace[2pt]
+\texttt{results/tables/\allowbreak clinical\_error\_dossier.md} & Generated clinical error summary documenting the largest forecast misses in Tier 1 US and Tier 2 \texttt{ARM}. \\
+\addlinespace[2pt]
+\texttt{results/predictions/\allowbreak tsfm\_runtime\_metrics.csv} & Logged wall-clock runtime and peak GPU VRAM measurements across all foundation-model runs. \\
+\addlinespace[2pt]
+\texttt{results/predictions/\allowbreak baseline\_leaderboard.csv} & Logged wall-clock runtime and summary leaderboard metrics across CPU baseline backtests (including per-origin retraining). \\
+\addlinespace[2pt]
+\texttt{run\_all\_analysis.py} & Post-inference analysis reproduction script (automated schema validation, ACI calibration, backfill penalty summary, statistical tests, clinical error dossier, and publication figures/tables from saved prediction Parquets; excludes raw data ingestion and GPU inference). \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\end{document}

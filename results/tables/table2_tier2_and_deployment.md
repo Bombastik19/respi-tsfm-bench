@@ -55,11 +55,14 @@
 
 ## Table 2B. Practical Deployment & Licensing Matrix for Armenia NCDC
 
-| Model | License | Covariate Support | Runtime (Kaggle T4 / CPU) | Peak VRAM (US / WHO SARI) | Operational Recommendation |
+| Model | License | Covariate Support | Full-Backtest Runtime (112 US / 113 WHO) | Peak VRAM (US / WHO SARI) | Operational Recommendation |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | TimesFM 3.0 | Non-Commercial Research (Google) | Univariate + Past & Future Cov. | T4 GPU: 266.4s US / 38.2s WHO SARI | 1,564.5 / 1,327.2 MB | Research benchmark only (license restricts routine NCDC ops) |
 | Chronos-2 | Apache-2.0 (Amazon) | Univariate + Past & Future Cov. | T4 GPU: 194.1s US / 22.2s WHO SARI | 497.5 / 499.0 MB | Primary open-license TSFM for Armenia NCDC (+ACI) |
-| TimesFM 2.5 | Apache-2.0 (Google) | Univariate only | T4 GPU: 50.0s US / 38.9s WHO SARI | 1,273.4 / 1,273.4 MB | Open-license univariate fallback (strong WHO ILI/SARI) |
-| Global LightGBM Quantile | MIT (Microsoft) | Univariate + Past & Future Cov. | CPU-only (<10s WHO; minutes US) | N/A (CPU RAM) | Co-primary tabular model (#1 ARM SARI 22.93) + per-region ACI |
-| Harmonic ARIMAX | BSD-3 / Apache-2.0 (statsforecast) | Fourier + Past Cov. | CPU-only (minutes US; <1 min WHO) | N/A (CPU RAM) | Transparent classical comparator for auditability |
+| TimesFM 2.5 | Apache-2.0 (Google) | Univariate core (evaluated univariate) | T4 GPU: 50.0s US / 38.9s WHO SARI | 1,273.4 / 1,273.4 MB | Open-license univariate fallback (strong WHO ILI/SARI) |
+| Global LightGBM Quantile | MIT (Microsoft) | Univariate + Past & Future Cov. | CPU: 1,946.2s (32.4 min) US / 401.6s (6.7 min) WHO SARI | N/A (CPU RAM) | Co-primary tabular model (#1 ARM SARI 22.93) + per-region ACI |
+| Harmonic ARIMAX | BSD-3 / Apache-2.0 (statsforecast) | Fourier + Past Cov. | CPU: 2,414.8s (40.2 min) US / 334.2s (5.6 min) WHO SARI | N/A (CPU RAM) | Transparent classical comparator for auditability |
 | CDC FluSight Ensemble | Public Domain (US CDC Hub) | Multi-team reference hub | Published weekly (US only) | N/A | Reference benchmark only (not available for Armenia) |
+
+*Notes:* Runtimes are logged full-backtest totals spanning 112 US / 113 WHO SARI rolling origins (including per-origin retraining for CPU baselines). Per weekly WHO origin, TSFM GPU inference is `<0.5s` (`0.20s` Chronos-2, `0.34s` TimesFM 3.0/2.5), and single-country weekly CPU inference is `<0.5s` (`~3.0–3.6s` per 7-country WHO refit).
+
