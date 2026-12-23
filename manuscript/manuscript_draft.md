@@ -3,7 +3,7 @@
 **Author:** Taron Khachatryan  
 **Affiliation:** Faculty of General Medicine, Yerevan State Medical University after Mkhitar Heratsi, Yerevan, Armenia  
 **ORCID:** https://orcid.org/0009-0005-3107-8518  
-**Correspondence:** taronkh@gmail.com  
+**Correspondence:** taronkh5@gmail.com  
 **Code Repository:** https://github.com/Bombastik19/respi-tsfm-bench  
 **Keywords:** respiratory surveillance; influenza forecasting; time-series foundation models; TimesFM 3.0; Chronos-2; adaptive conformal inference; Armenia; public health  
 

@@ -43,9 +43,9 @@
 - [x] **Ethics / Zero-IRB Statement (copy-ready template):**\
   *This study exclusively analyzed publicly available, de-identified, population-level respiratory surveillance aggregates (US CDC NHSN/NSSP/FluSight Hub and WHO FluID/FluNet) and gridded environmental reanalysis data (Open-Meteo ERA5/CAMS). No individual-level patient data, human subjects recruitment, or protected health information were accessed; therefore, institutional review board (IRB) approval and informed consent were not required.*
 - [x] **Data & Code Availability Statement:** Cite the public CDC/WHO/Open-Meteo endpoints, GitHub repo URL, and minted Zenodo DOI.
-- [ ] **Model & License Disclosure:** Explicitly state that `google/timesfm-3.0-pytorch` was used strictly for non-commercial academic benchmarking under its Non-Commercial License v1.0, whereas `amazon/chronos-2`, `google/timesfm-2.5-200m-pytorch`, and `respi-tsfm-bench` code are Apache-2.0.
+- [x] **Model & License Disclosure:** Explicitly state that `google/timesfm-3.0-pytorch` was used strictly for non-commercial academic benchmarking under its Non-Commercial License v1.0, whereas `amazon/chronos-2`, `google/timesfm-2.5-200m-pytorch`, and `respi-tsfm-bench` code are Apache-2.0.
 - [ ] **Reporting Guideline Check:** Attach a completed **EPIFORGE** (epidemic forecasting reporting checklist) and/or **STROBE** checklist as a supplementary PDF.
-- [ ] Complete competing-interests, funding, and author-approval declarations for all co-authors.
+- [x] Complete competing-interests, funding, and author-approval declarations for all co-authors.
 
 ---
 
