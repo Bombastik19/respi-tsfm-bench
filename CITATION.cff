@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use respi-tsfm-bench in research, please cite it using this metadata."
 title: "respi-tsfm-bench: Zero-Shot Native-Covariate Time-Series Foundation Models for Population-Level Respiratory Surveillance Forecasting"
-version: 1.0.0
-date-released: "2026-12-21"
+version: 1.0.1
+date-released: "2026-12-24"
 license: Apache-2.0
 type: software
 abstract: >
